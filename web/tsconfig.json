@@ -1,0 +1,4 @@
+{
+  "extends": "@bollerwagen/tsconfig/web.json",
+  "include": ["src", "vite.config.ts"]
+}

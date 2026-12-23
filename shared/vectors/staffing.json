@@ -1,0 +1,1839 @@
+{
+ "rules": {
+  "berlin": {
+   "state": "BE",
+   "label": "Berlin (KitaFöG/VOKitaFöG)",
+   "asOf": "2027-01-01",
+   "fullTimeHours": 38.5,
+   "scopes": [
+    {
+     "key": "halbtag",
+     "label": "Halbtag (4–5 Std.)",
+     "above": 0,
+     "upTo": 5
+    },
+    {
+     "key": "teilzeit",
+     "label": "Teilzeit (über 5–7 Std.)",
+     "above": 5,
+     "upTo": 7
+    },
+    {
+     "key": "ganztag",
+     "label": "Ganztag (über 7–9 Std.)",
+     "above": 7,
+     "upTo": 9
+    },
+    {
+     "key": "erweitert",
+     "label": "Erweiterter Ganztag (über 9 Std.)",
+     "above": 9,
+     "upTo": null,
+     "baseScope": "ganztag"
+    }
+   ],
+   "ageBands": [
+    {
+     "key": "u2",
+     "label": "unter 2 Jahre",
+     "fromMonths": 0,
+     "toMonths": 24
+    },
+    {
+     "key": "u3",
+     "label": "2 bis 3 Jahre",
+     "fromMonths": 24,
+     "toMonths": 36
+    },
+    {
+     "key": "ue3",
+     "label": "ab 3 Jahre",
+     "fromMonths": 36,
+     "toMonths": null
+    }
+   ],
+   "childrenPerFte": {
+    "u2": {
+     "halbtag": 6,
+     "teilzeit": 4,
+     "ganztag": 2.75
+    },
+    "u3": {
+     "halbtag": 7,
+     "teilzeit": 5,
+     "ganztag": 3.75
+    },
+    "ue3": {
+     "halbtag": 14,
+     "teilzeit": 11,
+     "ganztag": 9
+    }
+   },
+   "flags": [
+    {
+     "key": "integration",
+     "label": "Integration",
+     "hint": "Kind mit (drohender) Behinderung, Bescheid über zusätzlichen Förderbedarf (I-Status)"
+    },
+    {
+     "key": "integration_high",
+     "label": "Integration erhöht",
+     "hint": "Bescheid über wesentlich erhöhten Bedarf an sozialpädagogischer Hilfe"
+    },
+    {
+     "key": "berlinpass",
+     "label": "berlinpass-BuT",
+     "hint": "Leistungen für Bildung und Teilhabe"
+    },
+    {
+     "key": "language_voucher",
+     "label": "Sprachförderung",
+     "hint": "Sprachfördergutschein: zur vorschulischen Sprachförderung verpflichtet"
+    }
+   ],
+   "surcharges": [
+    {
+     "key": "extended",
+     "label": "Erweiterter Ganztag",
+     "fte": 0.015,
+     "scopes": [
+      "erweitert"
+     ],
+     "source": "VOKitaFöG § 15"
+    },
+    {
+     "key": "integration",
+     "label": "Integration",
+     "fte": 0.25,
+     "flags": [
+      "integration"
+     ],
+     "group": "integration",
+     "source": "VOKitaFöG § 16 Abs. 1"
+    },
+    {
+     "key": "integration_high",
+     "label": "Integration, wesentlich erhöht",
+     "fte": 0.5,
+     "flags": [
+      "integration_high"
+     ],
+     "group": "integration",
+     "source": "VOKitaFöG § 16 Abs. 2"
+    },
+    {
+     "key": "language",
+     "label": "Sprachförderung",
+     "fte": 0.03,
+     "flags": [
+      "language_voucher"
+     ],
+     "group": "participation",
+     "source": "VOKitaFöG § 17 Abs. 2"
+    },
+    {
+     "key": "participation",
+     "label": "Partizipation",
+     "fte": 0.03,
+     "flags": [
+      "berlinpass"
+     ],
+     "minShare": {
+      "share": 0.2,
+      "of": [
+       "berlinpass",
+       "language_voucher"
+      ]
+     },
+     "group": "participation",
+     "source": "VOKitaFöG § 17 Abs. 1"
+    },
+    {
+     "key": "participation_high",
+     "label": "Partizipation, erhöht",
+     "fte": 0.04,
+     "flags": [
+      "berlinpass",
+      "language_voucher"
+     ],
+     "minShare": {
+      "share": 0.4,
+      "of": [
+       "berlinpass",
+       "language_voucher"
+      ]
+     },
+     "group": "participation",
+     "source": "VOKitaFöG § 17 Abs. 3"
+    }
+   ],
+   "leadershipChildrenPerFte": 85,
+   "notes": [
+    "Der Personalbedarf richtet sich nach belegten Plätzen, Alter und bewilligtem Betreuungsumfang (VOKitaFöG § 19).",
+    "Alter wird am Monatsersten gerechnet. Das Jugendamt kann Stichtage anders setzen – maßgeblich bleibt die Personalberechnung des Jugendamts.",
+    "Der Partizipationszuschlag wird amtlich am 1. November für das Folgejahr festgestellt; hier wird der Anteil im jeweiligen Monat gerechnet.",
+    "Bis 31.12.2026 galten statt des Partizipationszuschlags die Zuschläge für ndH und QM/MSS – sie sind hier nicht abgebildet.",
+    "Leitung: 38,5 Wochenstunden je 85 Kinder (KitaFöG § 11 Abs. 2 Nr. 4), getrennt vom pädagogischen Personal ausgewiesen."
+   ],
+   "sources": [
+    {
+     "label": "KitaFöG § 11 Personalausstattung (gültig ab 24.12.2025)",
+     "url": "https://gesetze.berlin.de/perma?j=KitaRefG_BE_!_11"
+    },
+    {
+     "label": "KitaFöG § 5 Betreuungsumfang",
+     "url": "https://gesetze.berlin.de/perma?j=KitaRefG_BE_!_5"
+    },
+    {
+     "label": "VOKitaFöG § 15 Zuschlag verlängerte Betreuung",
+     "url": "https://gesetze.berlin.de/perma?j=KitaF%C3%B6GV_BE_!_15"
+    },
+    {
+     "label": "VOKitaFöG § 16 Kinder mit Behinderungen",
+     "url": "https://gesetze.berlin.de/perma?j=KitaF%C3%B6GV_BE_!_16"
+    },
+    {
+     "label": "VOKitaFöG § 17 berlinpass-BuT und Sprachfördergutschein (gültig ab 08.10.2026)",
+     "url": "https://gesetze.berlin.de/perma?j=KitaF%C3%B6GV_BE_!_17"
+    },
+    {
+     "label": "VOKitaFöG § 19 Personalbemessung",
+     "url": "https://gesetze.berlin.de/perma?j=KitaF%C3%B6GV_BE_!_19"
+    }
+   ]
+  },
+  "empty": {
+   "state": "BY",
+   "label": "Eigene Regel",
+   "asOf": null,
+   "fullTimeHours": 39,
+   "scopes": [
+    {
+     "key": "halbtag",
+     "label": "bis 5 Std.",
+     "above": 0,
+     "upTo": 5
+    },
+    {
+     "key": "teilzeit",
+     "label": "über 5–7 Std.",
+     "above": 5,
+     "upTo": 7
+    },
+    {
+     "key": "ganztag",
+     "label": "über 7 Std.",
+     "above": 7,
+     "upTo": null
+    }
+   ],
+   "ageBands": [
+    {
+     "key": "u3",
+     "label": "unter 3 Jahren",
+     "fromMonths": 0,
+     "toMonths": 36
+    },
+    {
+     "key": "ue3",
+     "label": "ab 3 Jahren",
+     "fromMonths": 36,
+     "toMonths": null
+    }
+   ],
+   "childrenPerFte": {
+    "u3": {
+     "halbtag": null,
+     "teilzeit": null,
+     "ganztag": null
+    },
+    "ue3": {
+     "halbtag": null,
+     "teilzeit": null,
+     "ganztag": null
+    }
+   },
+   "surcharges": [],
+   "flags": [
+    {
+     "key": "integration",
+     "label": "Integration (I-Status)"
+    }
+   ],
+   "leadershipChildrenPerFte": null,
+   "notes": [
+    "Für dieses Bundesland gibt es noch keine Vorlage. Bitte die Werte aus der Personalberechnung bzw. Betriebserlaubnis eintragen."
+   ],
+   "sources": []
+  },
+  "own": {
+   "state": null,
+   "label": "Eigene Regel",
+   "asOf": null,
+   "fullTimeHours": 0,
+   "scopes": [
+    {
+     "key": "halbtag",
+     "label": "bis 5 Std.",
+     "above": 0,
+     "upTo": 5
+    },
+    {
+     "key": "teilzeit",
+     "label": "über 5–7 Std.",
+     "above": 5,
+     "upTo": 7
+    },
+    {
+     "key": "ganztag",
+     "label": "über 7 Std.",
+     "above": 7,
+     "upTo": null
+    }
+   ],
+   "ageBands": [
+    {
+     "key": "u3",
+     "label": "unter 3 Jahren",
+     "fromMonths": 0,
+     "toMonths": 36
+    },
+    {
+     "key": "ue3",
+     "label": "ab 3 Jahren",
+     "fromMonths": 36,
+     "toMonths": null
+    }
+   ],
+   "childrenPerFte": {
+    "u3": {
+     "halbtag": 8,
+     "teilzeit": 0,
+     "ganztag": 4.2
+    },
+    "ue3": {
+     "halbtag": null,
+     "teilzeit": 12,
+     "ganztag": 9.7
+    }
+   },
+   "surcharges": [],
+   "flags": [
+    {
+     "key": "integration",
+     "label": "Integration (I-Status)"
+    }
+   ],
+   "leadershipChildrenPerFte": null,
+   "notes": [
+    "Für dieses Bundesland gibt es noch keine Vorlage. Bitte die Werte aus der Personalberechnung bzw. Betriebserlaubnis eintragen."
+   ],
+   "sources": []
+  }
+ },
+ "groups": {
+  "none": [],
+  "mixed": [
+   {
+    "birthDate": "2025-06-15",
+    "scope": "ganztag",
+    "flags": []
+   },
+   {
+    "birthDate": "2024-03-01",
+    "scope": "teilzeit",
+    "flags": [
+     "berlinpass"
+    ]
+   },
+   {
+    "birthDate": "2024-02-29",
+    "scope": "erweitert",
+    "flags": [
+     "integration",
+     "integration_high"
+    ]
+   },
+   {
+    "birthDate": "2022-01-31",
+    "scope": "halbtag",
+    "flags": [
+     "language_voucher",
+     "berlinpass"
+    ]
+   },
+   {
+    "birthDate": "2021-09-30",
+    "scope": "ganztag",
+    "flags": [
+     "integration"
+    ]
+   },
+   {
+    "birthDate": null,
+    "scope": "ganztag",
+    "flags": [
+     "berlinpass"
+    ]
+   },
+   {
+    "birthDate": "2027-05-01",
+    "scope": "ganztag",
+    "flags": []
+   },
+   {
+    "birthDate": "2023-01-01",
+    "scope": null,
+    "flags": [
+     "integration"
+    ]
+   },
+   {
+    "birthDate": "2023-01-01",
+    "scope": "gibtsnicht",
+    "flags": []
+   }
+  ],
+  "share20": [
+   {
+    "birthDate": "2022-01-01",
+    "scope": "ganztag",
+    "flags": [
+     "berlinpass"
+    ]
+   },
+   {
+    "birthDate": "2022-01-01",
+    "scope": "ganztag",
+    "flags": []
+   },
+   {
+    "birthDate": "2022-01-01",
+    "scope": "ganztag",
+    "flags": []
+   },
+   {
+    "birthDate": "2022-01-01",
+    "scope": "ganztag",
+    "flags": []
+   },
+   {
+    "birthDate": "2022-01-01",
+    "scope": "ganztag",
+    "flags": []
+   }
+  ],
+  "share40": [
+   {
+    "birthDate": "2022-01-01",
+    "scope": "ganztag",
+    "flags": [
+     "berlinpass"
+    ]
+   },
+   {
+    "birthDate": "2022-01-01",
+    "scope": "teilzeit",
+    "flags": [
+     "language_voucher"
+    ]
+   },
+   {
+    "birthDate": "2025-08-01",
+    "scope": "erweitert",
+    "flags": []
+   },
+   {
+    "birthDate": "2025-08-01",
+    "scope": "erweitert",
+    "flags": []
+   },
+   {
+    "birthDate": "2025-08-01",
+    "scope": "erweitert",
+    "flags": []
+   }
+  ]
+ },
+ "needs": [
+  {
+   "rule": "berlin",
+   "group": "none",
+   "date": "2027-01-01",
+   "result": []
+  },
+  {
+   "rule": "berlin",
+   "group": "none",
+   "date": "2027-03-01",
+   "result": []
+  },
+  {
+   "rule": "berlin",
+   "group": "mixed",
+   "date": "2027-01-01",
+   "result": [
+    {
+     "ageBand": "u2",
+     "scope": "ganztag",
+     "base": 0.36363636363636365,
+     "surcharges": [],
+     "total": 0.36363636363636365,
+     "problem": null
+    },
+    {
+     "ageBand": "u3",
+     "scope": "teilzeit",
+     "base": 0.2,
+     "surcharges": [
+      {
+       "key": "participation",
+       "fte": 0.03
+      }
+     ],
+     "total": 0.23,
+     "problem": null
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": 0.26666666666666666,
+     "surcharges": [
+      {
+       "key": "extended",
+       "fte": 0.015
+      },
+      {
+       "key": "integration_high",
+       "fte": 0.5
+      }
+     ],
+     "total": 0.7816666666666667,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "halbtag",
+     "base": 0.07142857142857142,
+     "surcharges": [
+      {
+       "key": "language",
+       "fte": 0.03
+      }
+     ],
+     "total": 0.10142857142857142,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [
+      {
+       "key": "integration",
+       "fte": 0.25
+      }
+     ],
+     "total": 0.3611111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [
+      {
+       "key": "participation",
+       "fte": 0.03
+      }
+     ],
+     "total": 0.03,
+     "problem": "no_birth_date"
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "too_young"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": null,
+     "base": null,
+     "surcharges": [
+      {
+       "key": "integration",
+       "fte": 0.25
+      }
+     ],
+     "total": 0.25,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "gibtsnicht",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    }
+   ]
+  },
+  {
+   "rule": "berlin",
+   "group": "mixed",
+   "date": "2027-03-01",
+   "result": [
+    {
+     "ageBand": "u2",
+     "scope": "ganztag",
+     "base": 0.36363636363636365,
+     "surcharges": [],
+     "total": 0.36363636363636365,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "teilzeit",
+     "base": 0.09090909090909091,
+     "surcharges": [
+      {
+       "key": "participation",
+       "fte": 0.03
+      }
+     ],
+     "total": 0.12090909090909091,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "erweitert",
+     "base": 0.1111111111111111,
+     "surcharges": [
+      {
+       "key": "extended",
+       "fte": 0.015
+      },
+      {
+       "key": "integration_high",
+       "fte": 0.5
+      }
+     ],
+     "total": 0.6261111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "halbtag",
+     "base": 0.07142857142857142,
+     "surcharges": [
+      {
+       "key": "language",
+       "fte": 0.03
+      }
+     ],
+     "total": 0.10142857142857142,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [
+      {
+       "key": "integration",
+       "fte": 0.25
+      }
+     ],
+     "total": 0.3611111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [
+      {
+       "key": "participation",
+       "fte": 0.03
+      }
+     ],
+     "total": 0.03,
+     "problem": "no_birth_date"
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "too_young"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": null,
+     "base": null,
+     "surcharges": [
+      {
+       "key": "integration",
+       "fte": 0.25
+      }
+     ],
+     "total": 0.25,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "gibtsnicht",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    }
+   ]
+  },
+  {
+   "rule": "berlin",
+   "group": "share20",
+   "date": "2027-01-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [
+      {
+       "key": "participation",
+       "fte": 0.03
+      }
+     ],
+     "total": 0.1411111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [],
+     "total": 0.1111111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [],
+     "total": 0.1111111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [],
+     "total": 0.1111111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [],
+     "total": 0.1111111111111111,
+     "problem": null
+    }
+   ]
+  },
+  {
+   "rule": "berlin",
+   "group": "share20",
+   "date": "2027-03-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [
+      {
+       "key": "participation",
+       "fte": 0.03
+      }
+     ],
+     "total": 0.1411111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [],
+     "total": 0.1111111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [],
+     "total": 0.1111111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [],
+     "total": 0.1111111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [],
+     "total": 0.1111111111111111,
+     "problem": null
+    }
+   ]
+  },
+  {
+   "rule": "berlin",
+   "group": "share40",
+   "date": "2027-01-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [
+      {
+       "key": "participation_high",
+       "fte": 0.04
+      }
+     ],
+     "total": 0.1511111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "teilzeit",
+     "base": 0.09090909090909091,
+     "surcharges": [
+      {
+       "key": "participation_high",
+       "fte": 0.04
+      }
+     ],
+     "total": 0.13090909090909092,
+     "problem": null
+    },
+    {
+     "ageBand": "u2",
+     "scope": "erweitert",
+     "base": 0.36363636363636365,
+     "surcharges": [
+      {
+       "key": "extended",
+       "fte": 0.015
+      }
+     ],
+     "total": 0.37863636363636366,
+     "problem": null
+    },
+    {
+     "ageBand": "u2",
+     "scope": "erweitert",
+     "base": 0.36363636363636365,
+     "surcharges": [
+      {
+       "key": "extended",
+       "fte": 0.015
+      }
+     ],
+     "total": 0.37863636363636366,
+     "problem": null
+    },
+    {
+     "ageBand": "u2",
+     "scope": "erweitert",
+     "base": 0.36363636363636365,
+     "surcharges": [
+      {
+       "key": "extended",
+       "fte": 0.015
+      }
+     ],
+     "total": 0.37863636363636366,
+     "problem": null
+    }
+   ]
+  },
+  {
+   "rule": "berlin",
+   "group": "share40",
+   "date": "2027-03-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.1111111111111111,
+     "surcharges": [
+      {
+       "key": "participation_high",
+       "fte": 0.04
+      }
+     ],
+     "total": 0.1511111111111111,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "teilzeit",
+     "base": 0.09090909090909091,
+     "surcharges": [
+      {
+       "key": "participation_high",
+       "fte": 0.04
+      }
+     ],
+     "total": 0.13090909090909092,
+     "problem": null
+    },
+    {
+     "ageBand": "u2",
+     "scope": "erweitert",
+     "base": 0.36363636363636365,
+     "surcharges": [
+      {
+       "key": "extended",
+       "fte": 0.015
+      }
+     ],
+     "total": 0.37863636363636366,
+     "problem": null
+    },
+    {
+     "ageBand": "u2",
+     "scope": "erweitert",
+     "base": 0.36363636363636365,
+     "surcharges": [
+      {
+       "key": "extended",
+       "fte": 0.015
+      }
+     ],
+     "total": 0.37863636363636366,
+     "problem": null
+    },
+    {
+     "ageBand": "u2",
+     "scope": "erweitert",
+     "base": 0.36363636363636365,
+     "surcharges": [
+      {
+       "key": "extended",
+       "fte": 0.015
+      }
+     ],
+     "total": 0.37863636363636366,
+     "problem": null
+    }
+   ]
+  },
+  {
+   "rule": "empty",
+   "group": "none",
+   "date": "2027-01-01",
+   "result": []
+  },
+  {
+   "rule": "empty",
+   "group": "none",
+   "date": "2027-03-01",
+   "result": []
+  },
+  {
+   "rule": "empty",
+   "group": "mixed",
+   "date": "2027-01-01",
+   "result": [
+    {
+     "ageBand": "u3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "teilzeit",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "halbtag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_birth_date"
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "too_young"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": null,
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "gibtsnicht",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    }
+   ]
+  },
+  {
+   "rule": "empty",
+   "group": "mixed",
+   "date": "2027-03-01",
+   "result": [
+    {
+     "ageBand": "u3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "teilzeit",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "halbtag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_birth_date"
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "too_young"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": null,
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "gibtsnicht",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    }
+   ]
+  },
+  {
+   "rule": "empty",
+   "group": "share20",
+   "date": "2027-01-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    }
+   ]
+  },
+  {
+   "rule": "empty",
+   "group": "share20",
+   "date": "2027-03-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    }
+   ]
+  },
+  {
+   "rule": "empty",
+   "group": "share40",
+   "date": "2027-01-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "teilzeit",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    }
+   ]
+  },
+  {
+   "rule": "empty",
+   "group": "share40",
+   "date": "2027-03-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "teilzeit",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    }
+   ]
+  },
+  {
+   "rule": "own",
+   "group": "none",
+   "date": "2027-01-01",
+   "result": []
+  },
+  {
+   "rule": "own",
+   "group": "none",
+   "date": "2027-03-01",
+   "result": []
+  },
+  {
+   "rule": "own",
+   "group": "mixed",
+   "date": "2027-01-01",
+   "result": [
+    {
+     "ageBand": "u3",
+     "scope": "ganztag",
+     "base": 0.23809523809523808,
+     "surcharges": [],
+     "total": 0.23809523809523808,
+     "problem": null
+    },
+    {
+     "ageBand": "u3",
+     "scope": "teilzeit",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "halbtag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_birth_date"
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "too_young"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": null,
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "gibtsnicht",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    }
+   ]
+  },
+  {
+   "rule": "own",
+   "group": "mixed",
+   "date": "2027-03-01",
+   "result": [
+    {
+     "ageBand": "u3",
+     "scope": "ganztag",
+     "base": 0.23809523809523808,
+     "surcharges": [],
+     "total": 0.23809523809523808,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "teilzeit",
+     "base": 0.08333333333333333,
+     "surcharges": [],
+     "total": 0.08333333333333333,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "halbtag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_ratio"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_birth_date"
+    },
+    {
+     "ageBand": null,
+     "scope": "ganztag",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "too_young"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": null,
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "gibtsnicht",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    }
+   ]
+  },
+  {
+   "rule": "own",
+   "group": "share20",
+   "date": "2027-01-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    }
+   ]
+  },
+  {
+   "rule": "own",
+   "group": "share20",
+   "date": "2027-03-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    }
+   ]
+  },
+  {
+   "rule": "own",
+   "group": "share40",
+   "date": "2027-01-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "teilzeit",
+     "base": 0.08333333333333333,
+     "surcharges": [],
+     "total": 0.08333333333333333,
+     "problem": null
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    }
+   ]
+  },
+  {
+   "rule": "own",
+   "group": "share40",
+   "date": "2027-03-01",
+   "result": [
+    {
+     "ageBand": "ue3",
+     "scope": "ganztag",
+     "base": 0.10309278350515465,
+     "surcharges": [],
+     "total": 0.10309278350515465,
+     "problem": null
+    },
+    {
+     "ageBand": "ue3",
+     "scope": "teilzeit",
+     "base": 0.08333333333333333,
+     "surcharges": [],
+     "total": 0.08333333333333333,
+     "problem": null
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    },
+    {
+     "ageBand": "u3",
+     "scope": "erweitert",
+     "base": null,
+     "surcharges": [],
+     "total": 0,
+     "problem": "no_scope"
+    }
+   ]
+  }
+ ],
+ "scopes": [
+  {
+   "rule": "berlin",
+   "hours": null,
+   "scope": null
+  },
+  {
+   "rule": "berlin",
+   "hours": -1,
+   "scope": null
+  },
+  {
+   "rule": "berlin",
+   "hours": 0,
+   "scope": null
+  },
+  {
+   "rule": "berlin",
+   "hours": 0.5,
+   "scope": "halbtag"
+  },
+  {
+   "rule": "berlin",
+   "hours": 25,
+   "scope": "halbtag"
+  },
+  {
+   "rule": "berlin",
+   "hours": 25.5,
+   "scope": "teilzeit"
+  },
+  {
+   "rule": "berlin",
+   "hours": 35,
+   "scope": "teilzeit"
+  },
+  {
+   "rule": "berlin",
+   "hours": 45,
+   "scope": "ganztag"
+  },
+  {
+   "rule": "berlin",
+   "hours": 45.1,
+   "scope": "erweitert"
+  },
+  {
+   "rule": "berlin",
+   "hours": 60,
+   "scope": "erweitert"
+  },
+  {
+   "rule": "empty",
+   "hours": null,
+   "scope": null
+  },
+  {
+   "rule": "empty",
+   "hours": -1,
+   "scope": null
+  },
+  {
+   "rule": "empty",
+   "hours": 0,
+   "scope": null
+  },
+  {
+   "rule": "empty",
+   "hours": 0.5,
+   "scope": "halbtag"
+  },
+  {
+   "rule": "empty",
+   "hours": 25,
+   "scope": "halbtag"
+  },
+  {
+   "rule": "empty",
+   "hours": 25.5,
+   "scope": "teilzeit"
+  },
+  {
+   "rule": "empty",
+   "hours": 35,
+   "scope": "teilzeit"
+  },
+  {
+   "rule": "empty",
+   "hours": 45,
+   "scope": "ganztag"
+  },
+  {
+   "rule": "empty",
+   "hours": 45.1,
+   "scope": "ganztag"
+  },
+  {
+   "rule": "empty",
+   "hours": 60,
+   "scope": "ganztag"
+  },
+  {
+   "rule": "own",
+   "hours": null,
+   "scope": null
+  },
+  {
+   "rule": "own",
+   "hours": -1,
+   "scope": null
+  },
+  {
+   "rule": "own",
+   "hours": 0,
+   "scope": null
+  },
+  {
+   "rule": "own",
+   "hours": 0.5,
+   "scope": "halbtag"
+  },
+  {
+   "rule": "own",
+   "hours": 25,
+   "scope": "halbtag"
+  },
+  {
+   "rule": "own",
+   "hours": 25.5,
+   "scope": "teilzeit"
+  },
+  {
+   "rule": "own",
+   "hours": 35,
+   "scope": "teilzeit"
+  },
+  {
+   "rule": "own",
+   "hours": 45,
+   "scope": "ganztag"
+  },
+  {
+   "rule": "own",
+   "hours": 45.1,
+   "scope": "ganztag"
+  },
+  {
+   "rule": "own",
+   "hours": 60,
+   "scope": "ganztag"
+  }
+ ],
+ "problems": [
+  {
+   "rule": "berlin",
+   "problems": []
+  },
+  {
+   "rule": "empty",
+   "problems": [
+    "Kinder je Vollzeitstelle fehlen: unter 3 Jahren, bis 5 Std..",
+    "Kinder je Vollzeitstelle fehlen: unter 3 Jahren, über 5–7 Std..",
+    "Kinder je Vollzeitstelle fehlen: unter 3 Jahren, über 7 Std..",
+    "Kinder je Vollzeitstelle fehlen: ab 3 Jahren, bis 5 Std..",
+    "Kinder je Vollzeitstelle fehlen: ab 3 Jahren, über 5–7 Std..",
+    "Kinder je Vollzeitstelle fehlen: ab 3 Jahren, über 7 Std.."
+   ]
+  },
+  {
+   "rule": "own",
+   "problems": [
+    "Wochenstunden einer Vollzeitstelle fehlen.",
+    "Kinder je Vollzeitstelle fehlen: unter 3 Jahren, über 5–7 Std..",
+    "Kinder je Vollzeitstelle fehlen: ab 3 Jahren, bis 5 Std.."
+   ]
+  }
+ ]
+}

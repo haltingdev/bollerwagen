@@ -1,0 +1,1 @@
+ALTER TABLE `absence_reports` ADD `updated_at` text;

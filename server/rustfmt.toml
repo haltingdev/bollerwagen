@@ -1,0 +1,3 @@
+# Wide, like the services that use it: one statement per line where it fits.
+max_width = 140
+use_small_heuristics = "Max"

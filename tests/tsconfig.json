@@ -1,0 +1,4 @@
+{
+  "extends": "@bollerwagen/tsconfig/node.json",
+  "include": ["."]
+}

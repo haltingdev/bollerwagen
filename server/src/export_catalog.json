@@ -1,0 +1,1509 @@
+{
+  "areas": [
+    {
+      "folder": "kern",
+      "label": "Kern: Personen, Rollen, Kita-Profil, Gruppen, Kommentare, Dateien, Protokoll",
+      "module": null,
+      "tables": [
+        {
+          "name": "api_tokens",
+          "label": "Zugangsschlüssel für API und KI-Assistenten (ohne den Schlüssel selbst)",
+          "columns": [
+            "id",
+            "user_id",
+            "name",
+            "prefix",
+            "scopes",
+            "read_only:boolean",
+            "created_at",
+            "expires_at",
+            "last_used_at",
+            "revoked_at",
+            "grant_id"
+          ],
+          "omitted": [
+            "token_hash"
+          ]
+        },
+        {
+          "name": "app_settings",
+          "label": "Einstellungen der Kita (Bereiche, Rechte-Matrix, Fristen …) als JSON",
+          "columns": [
+            "key",
+            "value"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "attachments",
+          "label": "Anhänge an Einträgen (Datei ↔ Eintrag)",
+          "columns": [
+            "id",
+            "subject_id",
+            "file_id",
+            "added_by",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "audience_rules",
+          "label": "Regeln je Zielgruppe (Rolle, Gruppe, Person, Familie)",
+          "columns": [
+            "id",
+            "audience_id",
+            "kind",
+            "role_key",
+            "group_id",
+            "user_id",
+            "family_id"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "audiences",
+          "label": "Zielgruppen (Sichtbarkeit von Ordnern, Seiten, Mitteilungen …)",
+          "columns": [
+            "id",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "audit_log",
+          "label": "Änderungsprotokoll (wer hat wann was geändert)",
+          "columns": [
+            "id",
+            "at",
+            "actor_id",
+            "actor_name",
+            "action",
+            "entity_type",
+            "entity_id",
+            "subject_id",
+            "summary",
+            "changes"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "calendar_feeds",
+          "label": "Kalender-Abos je Person (ohne geheimen Link)",
+          "columns": [
+            "user_id",
+            "created_at",
+            "last_used_at"
+          ],
+          "omitted": [
+            "token_hash"
+          ]
+        },
+        {
+          "name": "comments",
+          "label": "Kommentare",
+          "columns": [
+            "id",
+            "subject_id",
+            "parent_id",
+            "author_id",
+            "body",
+            "created_at",
+            "edited_at",
+            "deleted_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "files",
+          "label": "Alle Dateien (Name, Typ, Größe, Prüfsumme SHA-256, vertraulich ja/nein); die Inhalte liegen in dokumente/, anhaenge/, stellenbewerbungen/, wiki/ (siehe dateien.csv)",
+          "columns": [
+            "id",
+            "name",
+            "content_type",
+            "size",
+            "sha256",
+            "created_by",
+            "created_at",
+            "encrypted:boolean"
+          ],
+          "omitted": [
+            "storage_key",
+            "sse_key_id",
+            "extracted_text"
+          ]
+        },
+        {
+          "name": "groups",
+          "label": "Gruppen",
+          "columns": [
+            "id",
+            "name",
+            "color",
+            "age_range",
+            "capacity",
+            "description",
+            "sort_order",
+            "archived_at",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "import_batches",
+          "label": "Importe aus CSV/Excel",
+          "columns": [
+            "id",
+            "kind",
+            "file_name",
+            "created_by",
+            "created_at",
+            "summary_json",
+            "undone_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "import_items",
+          "label": "Durch einen Import angelegte Einträge",
+          "columns": [
+            "id",
+            "batch_id",
+            "entity_type",
+            "entity_id",
+            "extra"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "invitations",
+          "label": "Einladungen und Einladungslinks (ohne den Link selbst)",
+          "columns": [
+            "id",
+            "kind",
+            "user_id",
+            "role_key",
+            "note",
+            "created_by",
+            "created_at:timestamp",
+            "expires_at:timestamp",
+            "used_at:timestamp",
+            "used_by",
+            "revoked_at:timestamp"
+          ],
+          "omitted": [
+            "token_hash"
+          ]
+        },
+        {
+          "name": "kita_profile",
+          "label": "Kita-Profil (Name, Anschrift, Träger, Bankverbindung)",
+          "columns": [
+            "id",
+            "name",
+            "association_name",
+            "register_number",
+            "street",
+            "postal_code",
+            "city",
+            "phone",
+            "email",
+            "website",
+            "opening_hours",
+            "iban",
+            "logo_file_id"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "notification_preferences",
+          "label": "Benachrichtigungs-Einstellungen je Person",
+          "columns": [
+            "user_id",
+            "category",
+            "email:boolean",
+            "push:boolean"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "notifications",
+          "label": "Benachrichtigungen an Personen",
+          "columns": [
+            "id",
+            "user_id",
+            "category",
+            "kind",
+            "subject_id",
+            "title",
+            "body",
+            "link",
+            "created_at",
+            "read_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "oauth_clients",
+          "label": "Verbundene Apps (OAuth)",
+          "columns": [
+            "client_id",
+            "name",
+            "redirect_uris",
+            "created_at",
+            "last_used_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "oauth_grants",
+          "label": "Zustimmungen für verbundene Apps",
+          "columns": [
+            "id",
+            "client_id",
+            "user_id",
+            "scopes",
+            "read_only:boolean",
+            "refresh_expires_at",
+            "created_at",
+            "last_used_at",
+            "revoked_at"
+          ],
+          "omitted": [
+            "refresh_hash",
+            "refresh_family_hash"
+          ]
+        },
+        {
+          "name": "onboarding_flags",
+          "label": "Erste Schritte: was eine Person schon gesehen hat",
+          "columns": [
+            "user_id",
+            "key",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "person_profiles",
+          "label": "Kontaktdaten der Personen (Telefon, Anschrift, Notiz)",
+          "columns": [
+            "user_id",
+            "phone",
+            "street",
+            "postal_code",
+            "city",
+            "notes"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "push_subscriptions",
+          "label": "Geräte mit Push-Benachrichtigungen (ohne Zugangsdaten der Geräte)",
+          "columns": [
+            "id",
+            "user_id",
+            "label",
+            "created_at",
+            "last_success_at",
+            "failures",
+            "discreet:boolean"
+          ],
+          "omitted": [
+            "endpoint",
+            "p256dh",
+            "auth"
+          ]
+        },
+        {
+          "name": "reminders",
+          "label": "Verschickte Erinnerungen",
+          "columns": [
+            "subject_id",
+            "user_id",
+            "kind",
+            "due_at",
+            "sent_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "roles",
+          "label": "Rollen",
+          "columns": [
+            "key",
+            "label"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "subject_watchers",
+          "label": "Wer welchen Eintrag beobachtet",
+          "columns": [
+            "subject_id",
+            "user_id",
+            "reason",
+            "muted:boolean"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "subjects",
+          "label": "Anker für Kommentare und Anhänge (Typ)",
+          "columns": [
+            "id",
+            "type"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "user_roles",
+          "label": "Rollen je Person",
+          "columns": [
+            "user_id",
+            "role_key"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "users",
+          "label": "Personen mit Zugang (Name, E-Mail, aktiv); Dienstkonten der Kita-Schlüssel",
+          "columns": [
+            "id",
+            "email",
+            "name",
+            "active:boolean",
+            "deactivated_at",
+            "created_at",
+            "is_service:boolean"
+          ],
+          "omitted": [
+            "password_hash"
+          ]
+        },
+        {
+          "name": "webhooks",
+          "label": "Webhooks (Ziel-Adresse, Ereignisse; ohne Geheimnis)",
+          "columns": [
+            "id",
+            "name",
+            "url",
+            "events",
+            "format",
+            "active:boolean",
+            "created_by",
+            "created_at"
+          ],
+          "omitted": [
+            "secret"
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "kinder-und-familien",
+      "label": "Kinder und Familien",
+      "module": null,
+      "tables": [
+        {
+          "name": "child_change_requests",
+          "label": "Änderungswünsche der Erziehungsberechtigten",
+          "columns": [
+            "id",
+            "child_id",
+            "requested_by",
+            "message",
+            "consent_kind",
+            "status",
+            "response",
+            "handled_by",
+            "handled_at",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "child_consents",
+          "label": "Einverständniserklärungen je Kind",
+          "columns": [
+            "child_id",
+            "kind",
+            "granted:boolean",
+            "changed_by",
+            "changed_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "child_groups",
+          "label": "Gruppenzugehörigkeit der Kinder (mit Verlauf)",
+          "columns": [
+            "child_id",
+            "valid_from",
+            "group_id",
+            "valid_to"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "child_guardians",
+          "label": "Erziehungsberechtigte je Kind",
+          "columns": [
+            "child_id",
+            "user_id",
+            "relation"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "children",
+          "label": "Kinder mit Betreuungszeiten, Gutschein, Allergien und Hinweisen (Gesundheitsdaten)",
+          "columns": [
+            "id",
+            "first_name",
+            "last_name",
+            "birth_date",
+            "start_date",
+            "end_date",
+            "care_hours",
+            "notes",
+            "allergies",
+            "care_notes",
+            "voucher",
+            "integration_status:boolean",
+            "care_scope",
+            "staffing_flags:json",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "families",
+          "label": "Familien",
+          "columns": [
+            "id",
+            "name",
+            "note",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "family_children",
+          "label": "Kinder je Familie",
+          "columns": [
+            "family_id",
+            "child_id"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "family_members",
+          "label": "Erziehungsberechtigte je Familie",
+          "columns": [
+            "family_id",
+            "user_id",
+            "primary_contact:boolean"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "guardian_sharing",
+          "label": "Teilen zwischen Erziehungsberechtigten und Sperrvermerke",
+          "columns": [
+            "user_id",
+            "shares:boolean",
+            "changed_at",
+            "blocked_at",
+            "blocked_by",
+            "block_note"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "pickup_persons",
+          "label": "Abholberechtigte und Notfallkontakte",
+          "columns": [
+            "id",
+            "child_id",
+            "name",
+            "phone",
+            "relation",
+            "note",
+            "valid_until",
+            "can_pick_up:boolean",
+            "is_emergency:boolean",
+            "created_by",
+            "created_at"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "urlaub-und-arbeitszeit",
+      "label": "Urlaub, Krankmeldungen des Teams, Arbeitszeit",
+      "module": "urlaub",
+      "tables": [
+        {
+          "name": "closures",
+          "label": "Schließzeiten",
+          "columns": [
+            "id",
+            "start_date",
+            "end_date",
+            "name"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "holiday_exclusions",
+          "label": "Abgewählte gesetzliche Feiertage",
+          "columns": [
+            "date"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "holidays",
+          "label": "Feiertage",
+          "columns": [
+            "date",
+            "name",
+            "source"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "leave_requests",
+          "label": "Urlaub, Ü-Frei und Krankmeldungen des Teams (Gesundheitsdaten)",
+          "columns": [
+            "id",
+            "user_id",
+            "start_date",
+            "end_date",
+            "start_half:boolean",
+            "end_half:boolean",
+            "status",
+            "kind",
+            "sick_note:boolean",
+            "comment",
+            "created_by",
+            "decided_by",
+            "decided_at",
+            "decision_note",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "overtime_entries",
+          "label": "Überstunden-Buchungen",
+          "columns": [
+            "id",
+            "user_id",
+            "date",
+            "minutes",
+            "note",
+            "created_by",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "staff_groups",
+          "label": "Team in den Gruppen",
+          "columns": [
+            "user_id",
+            "group_id",
+            "kind",
+            "valid_from",
+            "valid_to"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "time_entries",
+          "label": "Arbeitszeitprotokoll (von–bis)",
+          "columns": [
+            "id",
+            "user_id",
+            "date",
+            "start",
+            "end",
+            "note",
+            "created_by",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "vacation_entitlements",
+          "label": "Urlaubsanspruch je Person und Jahr",
+          "columns": [
+            "user_id",
+            "year",
+            "days",
+            "carried_over"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "work_schedules",
+          "label": "Arbeitstage und Wochenstunden",
+          "columns": [
+            "user_id",
+            "valid_from",
+            "weekdays",
+            "weekly_minutes"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "dienstplan",
+      "label": "Dienstplan",
+      "module": "dienstplan",
+      "tables": [
+        {
+          "name": "roster_shifts",
+          "label": "Dienste im Dienstplan",
+          "columns": [
+            "id",
+            "user_id",
+            "date",
+            "start",
+            "end",
+            "note",
+            "group_id"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "roster_template",
+          "label": "Vorlage des Dienstplans",
+          "columns": [
+            "id",
+            "user_id",
+            "weekday",
+            "start",
+            "end",
+            "group_id"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "roster_weeks",
+          "label": "Veröffentlichte Wochen",
+          "columns": [
+            "week_start",
+            "published:boolean",
+            "created_at"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "anwesenheit",
+      "label": "Anwesenheit und Meldungen",
+      "module": "anwesenheit",
+      "tables": [
+        {
+          "name": "absence_reports",
+          "label": "Meldungen der Familien (abwesend, später, abgeholt von …)",
+          "columns": [
+            "id",
+            "child_id",
+            "kind",
+            "start_date",
+            "end_date",
+            "time",
+            "pickup_person_id",
+            "pickup_name",
+            "note",
+            "reported_by",
+            "created_at",
+            "updated_at",
+            "acknowledged_by",
+            "acknowledged_at",
+            "cancelled_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "attendance",
+          "label": "Anwesenheit je Kind und Tag",
+          "columns": [
+            "child_id",
+            "date",
+            "status",
+            "arrived_at",
+            "left_at",
+            "recorded_by",
+            "recorded_at"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "vereinsmitglieder",
+      "label": "Vereinsmitglieder",
+      "module": "mitglieder",
+      "tables": [
+        {
+          "name": "memberships",
+          "label": "Vereinsmitgliedschaften",
+          "columns": [
+            "user_id",
+            "member_number",
+            "type",
+            "joined_at",
+            "left_at",
+            "notes"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "termine",
+      "label": "Termine",
+      "module": "termine",
+      "tables": [
+        {
+          "name": "event_groups",
+          "label": "Gruppen je Termin",
+          "columns": [
+            "event_id",
+            "group_id"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "event_participants",
+          "label": "Teilnehmende je Termin",
+          "columns": [
+            "event_id",
+            "user_id"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "event_tags",
+          "label": "Schlagworte je Termin",
+          "columns": [
+            "event_id",
+            "tag"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "events",
+          "label": "Termine und Ausflüge",
+          "columns": [
+            "id",
+            "title",
+            "start_date",
+            "end_date",
+            "all_day:boolean",
+            "start_time",
+            "end_time",
+            "is_private:boolean",
+            "location",
+            "description",
+            "audience_id",
+            "subject_id",
+            "repeat",
+            "repeat_until",
+            "created_by",
+            "created_at"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "familiendienste",
+      "label": "Familiendienste",
+      "module": "elterndienste",
+      "tables": [
+        {
+          "name": "duty_assignments",
+          "label": "Einteilungen der Familien",
+          "columns": [
+            "id",
+            "slot_id",
+            "family_id",
+            "user_id",
+            "status",
+            "minutes",
+            "assigned_by",
+            "offered_at",
+            "confirmed_at",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "duty_hours",
+          "label": "Korrekturen und angerechnete Stunden",
+          "columns": [
+            "id",
+            "family_id",
+            "date",
+            "minutes",
+            "note",
+            "task_id",
+            "created_by",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "duty_obligations",
+          "label": "Pflichtstunden je Familie und Kita-Jahr",
+          "columns": [
+            "family_id",
+            "kita_year",
+            "hours",
+            "note"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "duty_series",
+          "label": "Dienst-Serien",
+          "columns": [
+            "id",
+            "type_id",
+            "weekday",
+            "interval_weeks",
+            "start_time",
+            "end_time",
+            "minutes",
+            "capacity",
+            "group_id",
+            "valid_from",
+            "valid_to",
+            "skip_closed:boolean",
+            "note",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "duty_slots",
+          "label": "Dienst-Termine",
+          "columns": [
+            "id",
+            "subject_id",
+            "type_id",
+            "series_id",
+            "date",
+            "start_time",
+            "end_time",
+            "minutes",
+            "capacity",
+            "group_id",
+            "note",
+            "needed_at",
+            "needed_by",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "duty_types",
+          "label": "Dienstarten",
+          "columns": [
+            "id",
+            "name",
+            "description",
+            "default_minutes",
+            "capacity",
+            "shows_in_roster:boolean",
+            "counts_hours:boolean",
+            "archived_at",
+            "created_at"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "aufgaben",
+      "label": "Projekte und Aufgaben",
+      "module": "aufgaben",
+      "tables": [
+        {
+          "name": "projects",
+          "label": "Projekte",
+          "columns": [
+            "id",
+            "subject_id",
+            "title",
+            "description",
+            "status",
+            "audience_id",
+            "created_by",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "task_assignees",
+          "label": "Zuständige je Aufgabe",
+          "columns": [
+            "task_id",
+            "user_id",
+            "assigned_by",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "task_purchases",
+          "label": "Anschaffungen (Kosten, Freigabe)",
+          "columns": [
+            "task_id",
+            "estimated_cost",
+            "actual_cost",
+            "approval",
+            "approval_note",
+            "approved_by",
+            "approved_at",
+            "purchase_status",
+            "link"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "tasks",
+          "label": "Aufgaben",
+          "columns": [
+            "id",
+            "subject_id",
+            "project_id",
+            "title",
+            "description",
+            "category",
+            "priority",
+            "status",
+            "sort_order",
+            "due_date",
+            "group_id",
+            "room",
+            "help_wanted:boolean",
+            "audience_id",
+            "created_by",
+            "created_at",
+            "completed_at",
+            "completed_by"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "dokumente",
+      "label": "Dokumente",
+      "module": "dokumente",
+      "tables": [
+        {
+          "name": "document_versions",
+          "label": "Fassungen je Dokument (Datei unter dateien/dokumente/)",
+          "columns": [
+            "id",
+            "document_id",
+            "version",
+            "file_id",
+            "note",
+            "created_by",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "documents",
+          "label": "Dokumente (Ordner bzw. Kind/Person, Dokumentart)",
+          "columns": [
+            "id",
+            "subject_id",
+            "folder_id",
+            "title",
+            "description",
+            "audience_id",
+            "created_by",
+            "created_at",
+            "updated_at",
+            "child_id",
+            "person_id",
+            "type_key",
+            "guardian_visible:boolean",
+            "sensitive:boolean"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "folders",
+          "label": "Ordner",
+          "columns": [
+            "id",
+            "parent_id",
+            "name",
+            "audience_id",
+            "created_by",
+            "created_at"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "wiki",
+      "label": "Wiki",
+      "module": "wiki",
+      "tables": [
+        {
+          "name": "wiki_page_files",
+          "label": "In Wiki-Seiten eingebundene Bilder",
+          "columns": [
+            "page_id",
+            "file_id"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "wiki_pages",
+          "label": "Wiki-Seiten (aktueller Stand, Markdown)",
+          "columns": [
+            "id",
+            "subject_id",
+            "parent_id",
+            "title",
+            "body",
+            "version",
+            "audience_id",
+            "edit_audience_id",
+            "sort_order",
+            "created_by",
+            "created_at",
+            "updated_by",
+            "updated_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "wiki_revisions",
+          "label": "Alle gespeicherten Fassungen der Wiki-Seiten",
+          "columns": [
+            "id",
+            "page_id",
+            "version",
+            "title",
+            "body",
+            "summary",
+            "author_id",
+            "created_at"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "mitteilungen",
+      "label": "Mitteilungen und Umfragen",
+      "module": "mitteilungen",
+      "tables": [
+        {
+          "name": "announcement_reads",
+          "label": "Lesebestätigungen",
+          "columns": [
+            "announcement_id",
+            "user_id",
+            "read_at",
+            "acknowledged_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "announcements",
+          "label": "Mitteilungen",
+          "columns": [
+            "id",
+            "subject_id",
+            "title",
+            "body",
+            "audience_id",
+            "requires_ack:boolean",
+            "pinned:boolean",
+            "allow_comments:boolean",
+            "published_at",
+            "created_by",
+            "created_at",
+            "updated_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "poll_options",
+          "label": "Antwortmöglichkeiten",
+          "columns": [
+            "id",
+            "poll_id",
+            "label",
+            "position"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "poll_votes",
+          "label": "Stimmen",
+          "columns": [
+            "option_id",
+            "user_id",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "polls",
+          "label": "Umfragen",
+          "columns": [
+            "id",
+            "announcement_id",
+            "kind",
+            "anonymous:boolean",
+            "closes_at",
+            "closed_at",
+            "show_results"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "platzvergabe",
+      "label": "Platzvergabe (Bewerbungen)",
+      "module": "akquise",
+      "tables": [
+        {
+          "name": "application_appointments",
+          "label": "Hospitationen und Gesprächstermine",
+          "columns": [
+            "id",
+            "application_id",
+            "kind",
+            "date",
+            "start_time",
+            "end_time",
+            "group_id",
+            "location",
+            "note",
+            "status",
+            "family_note",
+            "created_by",
+            "created_at",
+            "responded_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "application_events",
+          "label": "Verlauf je Bewerbung",
+          "columns": [
+            "id",
+            "application_id",
+            "kind",
+            "from_status",
+            "to_status",
+            "note",
+            "by_user_id",
+            "at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "applications",
+          "label": "Bewerbungen um einen Platz",
+          "columns": [
+            "id",
+            "subject_id",
+            "token_expires_at",
+            "status",
+            "source",
+            "child_first_name",
+            "child_last_name",
+            "child_birth_date",
+            "desired_start",
+            "care_hours",
+            "group_wish_id",
+            "contact_name",
+            "contact_email",
+            "contact_phone",
+            "second_name",
+            "second_email",
+            "second_phone",
+            "street",
+            "postal_code",
+            "city",
+            "sibling_in_kita:boolean",
+            "association:boolean",
+            "motivation",
+            "involvement",
+            "questions",
+            "consent_at",
+            "created_at",
+            "updated_at",
+            "child_id"
+          ],
+          "omitted": [
+            "token_hash"
+          ]
+        }
+      ]
+    },
+    {
+      "folder": "personalgewinnung",
+      "label": "Personalgewinnung (Stellen, Bewerbungen von Fachkräften)",
+      "module": "personal",
+      "tables": [
+        {
+          "name": "job_application_events",
+          "label": "Verlauf je Stellenbewerbung",
+          "columns": [
+            "id",
+            "application_id",
+            "kind",
+            "from_status",
+            "to_status",
+            "note",
+            "by_user_id",
+            "at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "job_application_files",
+          "label": "Anlagen je Stellenbewerbung (Dateien)",
+          "columns": [
+            "id",
+            "application_id",
+            "file_id"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "job_applications",
+          "label": "Bewerbungen auf Stellen (Fachkräfte, Aushilfen …)",
+          "columns": [
+            "id",
+            "posting_id",
+            "subject_id",
+            "token_expires_at",
+            "status",
+            "source",
+            "name",
+            "email",
+            "phone",
+            "earliest_start",
+            "hours_wish",
+            "qualification",
+            "message",
+            "pool_consent:boolean",
+            "consent_at",
+            "created_at",
+            "updated_at",
+            "staff_user_id"
+          ],
+          "omitted": [
+            "token_hash"
+          ]
+        },
+        {
+          "name": "job_appointments",
+          "label": "Vorstellungsgespräche und Probetage",
+          "columns": [
+            "id",
+            "application_id",
+            "kind",
+            "date",
+            "start_time",
+            "end_time",
+            "location",
+            "note",
+            "participant_ids",
+            "status",
+            "applicant_note",
+            "created_by",
+            "created_at",
+            "responded_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "job_postings",
+          "label": "Stellenausschreibungen",
+          "columns": [
+            "id",
+            "title",
+            "kind",
+            "hours_min",
+            "hours_max",
+            "start_date",
+            "fixed_term_until",
+            "description",
+            "status",
+            "created_by",
+            "created_at",
+            "published_at",
+            "closed_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "staff_onboarding_items",
+          "label": "Einarbeitung (Checklisten)",
+          "columns": [
+            "id",
+            "user_id",
+            "title",
+            "hint",
+            "responsible",
+            "due_date",
+            "position",
+            "note",
+            "done_at",
+            "done_by",
+            "created_at"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "planung",
+      "label": "Belegung und Personal (Anrechnung, Szenarien)",
+      "module": "planung",
+      "tables": [
+        {
+          "name": "planning_scenarios",
+          "label": "Szenarien der Belegungs- und Personalplanung",
+          "columns": [
+            "id",
+            "name",
+            "note",
+            "changes:json",
+            "created_by",
+            "created_at",
+            "updated_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "staff_planning",
+          "label": "Anrechnung des Teams im Personalschlüssel (pädagogisch, Leitung, Anteil)",
+          "columns": [
+            "user_id",
+            "category",
+            "share_pct",
+            "note"
+          ],
+          "omitted": []
+        }
+      ]
+    },
+    {
+      "folder": "mitarbeitergespraeche",
+      "label": "Mitarbeitergespräche",
+      "module": "gespraeche",
+      "tables": [
+        {
+          "name": "review_questions",
+          "label": "Fragen-Vorlage",
+          "columns": [
+            "id",
+            "text",
+            "self_text",
+            "kind",
+            "sort_order",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "review_requests",
+          "label": "Fragebögen und Antworten (namentlich)",
+          "columns": [
+            "id",
+            "review_id",
+            "respondent_id",
+            "is_self:boolean",
+            "answers:json",
+            "submitted_at",
+            "created_at"
+          ],
+          "omitted": []
+        },
+        {
+          "name": "reviews",
+          "label": "Mitarbeitergespräche mit Feedback",
+          "columns": [
+            "id",
+            "employee_id",
+            "title",
+            "with_360:boolean",
+            "with_self:boolean",
+            "questions:json",
+            "due_date",
+            "questionnaire_closed_at",
+            "meeting_date",
+            "meeting_time",
+            "location",
+            "feedback",
+            "feedback_shared_at",
+            "closed_at",
+            "answers_deleted_at",
+            "created_by",
+            "created_at",
+            "updated_at"
+          ],
+          "omitted": []
+        }
+      ]
+    }
+  ],
+  "omittedTables": [
+    {
+      "name": "sessions",
+      "reason": "Anmeldesitzungen (technisch; die Kennung ist ein Zugangsgeheimnis)"
+    },
+    {
+      "name": "login_tokens",
+      "reason": "Einmal-Anmeldelinks (Zugangsgeheimnisse)"
+    },
+    {
+      "name": "oauth_codes",
+      "reason": "kurzlebige Anmeldecodes für verbundene Apps"
+    },
+    {
+      "name": "push_keys",
+      "reason": "Schlüsselpaar der Kita für Push-Benachrichtigungen (privater Schlüssel)"
+    },
+    {
+      "name": "job_leases",
+      "reason": "technische Sperren der Hintergrundaufgaben"
+    },
+    {
+      "name": "mail_outbox",
+      "reason": "Postausgang (Warteschlange; enthält Anmelde- und Einladungslinks)"
+    },
+    {
+      "name": "webhook_deliveries",
+      "reason": "Zustellversuche an Webhooks (Warteschlange; Inhalte stehen in den Bereichen selbst)"
+    }
+  ],
+  "omittedColumnsReason": "Kennwort-Hashes, Token-Hashes, Webhook-Geheimnisse, Push-Zugangsdaten der Geräte, interne Speicherorte"
+}

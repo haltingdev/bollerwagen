@@ -1,0 +1,8 @@
+# The Rust version for every build: local, CI and the Docker image
+# (keep the Dockerfile's `FROM rust:…` at the same version). Pinned so
+# a new release's lints can't turn CI red without a code change.
+# To move on: change both, run `scripts/ci.sh`, fix what clippy says.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

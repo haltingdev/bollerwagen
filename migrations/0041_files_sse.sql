@@ -1,0 +1,1 @@
+ALTER TABLE `files` ADD `sse_key_id` text;

@@ -1,0 +1,1 @@
+ALTER TABLE `child_change_requests` ADD `consent_kind` text;

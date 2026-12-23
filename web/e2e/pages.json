@@ -1,0 +1,336 @@
+{
+  "everywhere": {
+    "vorstand": ["GET /auth/me","GET /kita/public","GET /notifications/unread","GET /onboarding","GET /roles","GET /settings"],
+    "anna": ["GET /auth/me","GET /kita/public","GET /notifications/unread","GET /onboarding","GET /roles","GET /settings"],
+    "ben": ["GET /auth/me","GET /kita/public","GET /notifications/unread","GET /onboarding","GET /roles","GET /settings"],
+    "emil": ["GET /auth/me","GET /kita/public","GET /notifications/unread","GET /onboarding","GET /roles","GET /settings"],
+    "visitor": ["GET /auth/me 401"]
+  },
+  "pages": {
+    "/": {
+      "vorstand": {"shows":"Übersicht","calls":["GET /admissions","GET /announcements","GET /attendance/day","GET /attendance/my-children","GET /attention","GET /calendar","GET /duties/overview","GET /hiring/onboarding/mine","GET /kita","GET /reviews/questionnaires","GET /tasks","GET /vacation/requests","GET /vacation/sick/overview"]},
+      "anna": {"shows":"Übersicht","calls":["GET /admissions","GET /announcements","GET /attendance/day","GET /attendance/my-children","GET /attention","GET /calendar","GET /duties/overview","GET /hiring/onboarding/mine","GET /kita","GET /reviews/questionnaires","GET /tasks","GET /vacation/balance","GET /vacation/sick","GET /vacation/sick/overview"]},
+      "ben": {"shows":"Übersicht","calls":["GET /announcements","GET /attendance/day","GET /attendance/my-children","GET /attention","GET /calendar","GET /duties/overview","GET /hiring/onboarding/mine","GET /kita","GET /reviews/questionnaires","GET /tasks","GET /vacation/balance","GET /vacation/sick"]},
+      "emil": {"shows":"Übersicht","calls":["GET /announcements","GET /attendance/my-children","GET /attention","GET /calendar","GET /duties/overview","GET /hiring/onboarding/mine","GET /kita","GET /reviews/questionnaires","GET /tasks"]},
+      "visitor": {"shows":"Anmelden","calls":["GET /admissions/public/form","GET /kita/public"]}
+    },
+    "/konto": {
+      "vorstand anna ben emil": {"shows":"Mein Konto","calls":["GET /calendar/feed","GET /documents","GET /integrations/catalog","GET /integrations/grants","GET /integrations/tokens","GET /my/profile"]}
+    },
+    "/benachrichtigungen": {
+      "vorstand anna ben emil": {"shows":"Benachrichtigungen","calls":["GET /notifications","GET /notifications/preferences","GET /notifications/push/devices"]}
+    },
+    "/protokoll": {
+      "vorstand": {"shows":"Protokoll","calls":["GET /audit"]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/nutzer": {
+      "vorstand": {"shows":"Nutzer & Rollen","calls":["GET /invite-links","GET /users"]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen": {
+      "vorstand anna ben emil": {"shows":"Einstellungen","calls":[]}
+    },
+    "/einstellungen/kita": {
+      "vorstand": {"shows":"Kita-Profil","calls":["GET /kita"]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/arbeitszeit": {
+      "vorstand": {"shows":"Arbeitszeit","calls":[]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/einverstaendnisse": {
+      "vorstand": {"shows":"Einverständniserklärungen","calls":["GET /settings/consent-kinds"]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/gesundheitsdaten": {
+      "vorstand": {"shows":"Gesundheitsdaten","calls":[]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/dokumentarten": {
+      "vorstand": {"shows":"Dokumentarten","calls":["GET /documents/types"]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/bewerbungen": {
+      "vorstand": {"shows":"Bewerbungen","calls":[]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/gespraeche": {
+      "vorstand": {"shows":"Mitarbeitergespräche","calls":[]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/dienste": {
+      "vorstand": {"shows":"Familiendienste","calls":[]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/datensicherung": {
+      "vorstand": {"shows":"Datensicherung","calls":["GET /settings/backup"]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/rechte": {
+      "vorstand": {"shows":"Bereiche & Rechte","calls":["GET /settings/permissions"]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/schnittstellen": {
+      "vorstand": {"shows":"Schnittstellen","calls":["GET /integrations/catalog","GET /integrations/grants/all","GET /integrations/kita-keys","GET /integrations/tokens/all","GET /integrations/webhooks"]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/import": {
+      "vorstand anna": {"shows":"Import","calls":["GET /import/batches","GET /import/fields"]},
+      "ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/export": {
+      "vorstand": {"shows":"Daten exportieren","calls":["GET /export"]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einrichten": {
+      "vorstand": {"shows":"Kita-Profil","calls":["GET /kita"]},
+      "anna ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/gespraeche": {
+      "vorstand": {"shows":"Mitarbeitergespräche","calls":["GET /reviews"]},
+      "anna ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/mein-feedback": {
+      "vorstand emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]},
+      "anna ben": {"shows":"Mein Feedback","calls":["GET /reviews/mine"]}
+    },
+    "/fragebogen/1": {
+      "vorstand anna ben emil": {"shows":"Fragebogen nicht gefunden","error":"Fragebogen nicht gefunden","calls":["GET /reviews/questionnaires/{id} 404"]}
+    },
+    "/fragebogen/9999": {
+      "vorstand anna ben emil": {"shows":"Fragebogen nicht gefunden","error":"Fragebogen nicht gefunden","calls":["GET /reviews/questionnaires/{id} 404"]}
+    },
+    "/gruppen": {
+      "vorstand anna": {"shows":"Gruppen","calls":["GET /families/children","GET /groups","GET /vacation/staff"]},
+      "ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/personen/1": {
+      "vorstand": {"shows":"VL Vera Lindner","calls":["GET /documents","GET /people/{id}"]},
+      "anna ben": {"shows":"VL Vera Lindner","calls":["GET /people/{id}"]},
+      "emil": {"shows":"Zurück Keine Berechtigung","error":"Keine Berechtigung","calls":["GET /people/{id} 403"]}
+    },
+    "/personen/9999": {
+      "vorstand anna ben emil": {"shows":"Zurück Person nicht gefunden","error":"Person nicht gefunden","calls":["GET /people/{id} 404"]}
+    },
+    "/kalender": {
+      "vorstand anna ben emil": {"shows":"Kalender","calls":["GET /announcements/unread","GET /calendar","GET /groups"]}
+    },
+    "/anwesenheit": {
+      "vorstand anna ben": {"shows":"Anwesenheit","calls":["GET /announcements/unread","GET /attendance/day","GET /groups"]},
+      "emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /announcements/unread"]}
+    },
+    "/meldungen": {
+      "vorstand anna ben emil": {"shows":"Meldungen","calls":["GET /announcements/unread","GET /attendance/my-children"]}
+    },
+    "/meine-kinder": {
+      "vorstand": {"shows":"Meine Kinder","calls":["GET /announcements/unread","GET /documents","GET /my/children"]},
+      "anna ben": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /announcements/unread"]},
+      "emil": {"shows":"Meine Kinder","calls":["GET /announcements/unread","GET /documents","GET /my/children","GET /my/sharing"]}
+    },
+    "/mitteilungen": {
+      "vorstand anna ben emil": {"shows":"Mitteilungen","calls":["GET /announcements","GET /announcements/unread"]}
+    },
+    "/aufgaben": {
+      "vorstand anna ben emil": {"shows":"Aufgaben","calls":["GET /announcements/unread","GET /projects","GET /tasks"]}
+    },
+    "/dokumente": {
+      "vorstand anna ben emil": {"shows":"Dokumente","calls":["GET /announcements/unread","GET /documents","GET /documents/folders"]}
+    },
+    "/wiki": {
+      "vorstand anna ben emil": {"shows":"Wiki","calls":["GET /wiki"]}
+    },
+    "/wiki/neu": {
+      "vorstand anna": {"shows":"Neuer Bereich","calls":["GET /documents","GET /wiki"]},
+      "ben emil": {"shows":"Du darfst hier keine Seite anlegen.","calls":["GET /documents","GET /wiki"]}
+    },
+    "/wiki/medien": {
+      "vorstand anna ben emil": {"shows":"Medien","calls":["GET /wiki","GET /wiki/media"]}
+    },
+    "/wiki/1": {
+      "vorstand anna ben emil": {"shows":"Verein und Vorstand","calls":["GET /groups","GET /subjects/{id}/comments","GET /wiki","GET /wiki/{id}"]}
+    },
+    "/wiki/9999": {
+      "vorstand anna ben emil": {"shows":"Seite nicht gefunden","error":"Seite nicht gefunden","calls":["GET /wiki","GET /wiki/{id} 404"]}
+    },
+    "/wiki/1/bearbeiten": {
+      "vorstand anna ben emil": {"shows":"Seite bearbeiten","calls":["GET /documents","GET /wiki","GET /wiki/{id}","POST /wiki/{id}/editing"]}
+    },
+    "/wiki/9999/bearbeiten": {
+      "vorstand anna ben emil": {"shows":"Seite nicht gefunden","error":"Seite nicht gefunden","calls":["GET /wiki","GET /wiki/{id} 404"]}
+    },
+    "/wiki/1/verlauf": {
+      "vorstand anna ben emil": {"shows":"Verlauf","calls":["GET /wiki","GET /wiki/{id}","GET /wiki/{id}/revisions","GET /wiki/{id}/revisions/{version}"]}
+    },
+    "/wiki/9999/verlauf": {
+      "vorstand anna ben emil": {"shows":"Verlauf","calls":["GET /wiki","GET /wiki/{id} 404","GET /wiki/{id}/revisions 404"]}
+    },
+    "/akquise": {
+      "vorstand anna": {"shows":"Bewerbungen","calls":["GET /admissions"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/akquise/plaetze": {
+      "vorstand anna": {"shows":"Platzplanung","calls":["GET /admissions/places"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/akquise/neu": {
+      "vorstand anna": {"shows":"Bewerbung eintragen","calls":["GET /groups"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/personal/bewerbungen": {
+      "vorstand anna": {"shows":"Bewerbungen auf Stellen","calls":["GET /hiring/applications"]},
+      "ben emil": {"shows":"Bewerbungen, zu denen du eingeladen bist","calls":["GET /hiring/applications"]}
+    },
+    "/personal/stellen": {
+      "vorstand anna": {"shows":"Stellen","calls":["GET /hiring/postings"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/personal/einarbeitung": {
+      "vorstand anna": {"shows":"Einarbeitung","calls":["GET /hiring/onboarding"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/einstellungen/personalgewinnung": {
+      "vorstand": {"shows":"Personalgewinnung","calls":["GET /hiring/onboarding/template"]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/planung": {
+      "vorstand anna": {"shows":"Belegung & Personal","calls":["GET /planning/detail","GET /planning/forecast","GET /planning/rule","GET /planning/scenarios"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/planung/szenarien": {
+      "vorstand anna": {"shows":"Szenarien","calls":["GET /planning/scenarios"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/planung/tag": {
+      "vorstand anna": {"shows":"Tagesschlüssel","calls":["GET /planning/day"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/planung/regel": {
+      "vorstand anna": {"shows":"Regel & Team","calls":["GET /planning/rule","GET /planning/staff"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/mitteilungen/1": {
+      "vorstand anna ben emil": {"shows":"Laternenumzug am Donnerstag","calls":["GET /announcements/unread","GET /announcements/{id}","GET /subjects/{id}/attachments","GET /subjects/{id}/comments"]}
+    },
+    "/mitteilungen/9999": {
+      "vorstand anna ben emil": {"shows":"Mitteilung nicht gefunden","error":"Mitteilung nicht gefunden","calls":["GET /announcements/unread","GET /announcements/{id} 404"]}
+    },
+    "/mitglieder": {
+      "vorstand": {"shows":"Vereinsmitglieder","calls":["GET /members"]},
+      "anna ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/familien": {
+      "vorstand anna ben": {"shows":"Familien","calls":["GET /announcements/unread","GET /families/change-requests","GET /families/children","GET /families/guardians","GET /families/households","GET /groups"]},
+      "emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /announcements/unread"]}
+    },
+    "/kinder/1": {
+      "vorstand anna ben": {"shows":"Mia Weber","calls":["GET /announcements/unread","GET /documents","GET /families/children/{id}","GET /families/children/{id}/pickup"]},
+      "emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /announcements/unread"]}
+    },
+    "/kinder/9999": {
+      "vorstand anna ben": {"shows":"Alle Familien Kind nicht gefunden","error":"Kind nicht gefunden","calls":["GET /announcements/unread","GET /families/children/{id} 404"]},
+      "emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /announcements/unread"]}
+    },
+    "/kinder": {
+      "vorstand anna ben": {"shows":"Familien","calls":["GET /announcements/unread","GET /families/change-requests","GET /families/children","GET /families/guardians","GET /families/households","GET /groups"]},
+      "emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /announcements/unread"]}
+    },
+    "/erziehungsberechtigte": {
+      "vorstand anna ben": {"shows":"Familien","calls":["GET /announcements/unread","GET /families/change-requests","GET /families/children","GET /families/guardians","GET /families/households","GET /groups"]},
+      "emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /announcements/unread"]}
+    },
+    "/dienste": {
+      "vorstand anna": {"shows":"Familiendienste","calls":["GET /announcements/unread","GET /duties/overview","GET /duties/slots","GET /duties/types","GET /families/households"]},
+      "ben emil": {"shows":"Familiendienste","calls":["GET /announcements/unread","GET /duties/overview","GET /duties/slots","GET /duties/types"]}
+    },
+    "/dienste/planung": {
+      "vorstand anna": {"shows":"Dienste planen","calls":["GET /announcements/unread","GET /duties/slots","GET /duties/types","GET /families/households"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /announcements/unread"]}
+    },
+    "/dienste/konten": {
+      "vorstand anna": {"shows":"Stundenkonten","calls":["GET /announcements/unread","GET /duties/accounts"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /announcements/unread"]}
+    },
+    "/dienstplan": {
+      "vorstand anna": {"shows":"Dienstplan","calls":["GET /groups","GET /roster/template","GET /roster/week/{weekStart}"]},
+      "ben": {"shows":"Dienstplan","calls":["GET /groups","GET /roster/week/{weekStart}"]},
+      "emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/dienstplan/vorlage": {
+      "vorstand anna": {"shows":"Vorlage","calls":["GET /groups","GET /roster/template"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/urlaub": {
+      "vorstand emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]},
+      "anna ben": {"shows":"Urlaub","calls":["GET /vacation/balance","GET /vacation/closures","GET /vacation/holidays","GET /vacation/requests","GET /vacation/schedules/{userId}"]}
+    },
+    "/urlaub/kalender": {
+      "vorstand": {"shows":"Teamkalender","calls":["GET /announcements/unread","GET /vacation/calendar","GET /vacation/closures","GET /vacation/holidays","GET /vacation/staff"]},
+      "anna ben": {"shows":"Teamkalender","calls":["GET /announcements/unread","GET /vacation/calendar","GET /vacation/closures","GET /vacation/holidays","GET /vacation/schedules/{userId}"]},
+      "emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /announcements/unread"]}
+    },
+    "/urlaub/arbeitszeit": {
+      "vorstand emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]},
+      "anna ben": {"shows":"Arbeitszeit","calls":["GET /vacation/overtime"]}
+    },
+    "/urlaub/krank": {
+      "vorstand emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]},
+      "anna ben": {"shows":"Krankmeldung","calls":["GET /vacation/sick"]}
+    },
+    "/urlaub/krankmeldungen": {
+      "vorstand anna": {"shows":"Krankmeldungen","calls":["GET /vacation/sick/overview","GET /vacation/staff"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/urlaub/ueberstunden": {
+      "vorstand": {"shows":"Überstunden","calls":["GET /vacation/overtime/staff"]},
+      "anna ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/urlaub/antraege": {
+      "vorstand": {"shows":"Urlaubsanträge","calls":["GET /vacation/balance","GET /vacation/closures","GET /vacation/holidays","GET /vacation/requests","GET /vacation/requests/{id}/overlaps","GET /vacation/staff"]},
+      "anna ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/urlaub/verwaltung": {
+      "vorstand": {"shows":"Urlaub & Schließzeiten","calls":["GET /vacation/closures","GET /vacation/entitlements","GET /vacation/holidays","GET /vacation/staff"]},
+      "anna ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
+    "/login/link": {
+      "visitor": {"shows":"Anmelden","error":"Der Link ist unvollständig. Bitte öffne den Link aus der E-Mail.","calls":["GET /admissions/public/form","GET /kita/public"]}
+    },
+    "/einrichtung": {
+      "visitor": {"shows":"Einrichtung","calls":["GET /kita/public","GET /setup"]}
+    },
+    "/registrieren": {
+      "visitor": {"shows":"Einladung","calls":["GET /kita/public"]}
+    },
+    "/dev/postfach": {
+      "visitor": {"shows":"Entwicklungs-Postfach","calls":[]}
+    },
+    "/bewerbung": {
+      "visitor": {"shows":"Bewerbung um einen Platz bei Kita Bollerwagen","calls":["GET /admissions/public/form","GET /kita/public"]}
+    },
+    "/bewerbung/status": {
+      "visitor": {"shows":"Eure Bewerbung","error":"Der Link ist unvollständig. Bitte öffnet den Link aus der E-Mail.","calls":["GET /kita/public"]}
+    },
+    "/hallo": {
+      "visitor": {"shows":"Diese Seite gibt es nicht. Zur Anmeldung","calls":["GET /kita/hello 404"]}
+    },
+    "/stellen": {
+      "visitor": {"shows":"Offene Stellen","calls":["GET /hiring/public/postings","GET /kita/public"]}
+    },
+    "/stellen/status": {
+      "visitor": {"shows":"Deine Bewerbung","error":"Der Link ist unvollständig. Bitte öffne den Link aus der E-Mail.","calls":["GET /kita/public"]}
+    },
+    "/stellen/initiativ": {
+      "visitor": {"shows":"Initiativbewerbung","calls":["GET /hiring/public/postings","GET /kita/public"]}
+    },
+    "/zugriff-erlauben": {
+      "visitor": {"shows":"Anmelden","calls":["GET /admissions/public/form","GET /kita/public"]}
+    },
+    "/stellen/1": {
+      "visitor": {"shows":"Bewerbung","calls":["GET /hiring/public/postings","GET /kita/public"]}
+    },
+    "/gibt-es-nicht": {
+      "visitor": {"shows":"Anmelden","calls":["GET /admissions/public/form","GET /kita/public"]}
+    }
+  }
+}

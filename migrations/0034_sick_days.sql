@@ -1,0 +1,1 @@
+ALTER TABLE `leave_requests` ADD `sick_note` integer DEFAULT false NOT NULL;

@@ -1,0 +1,102 @@
+# The steps of scripts/ci.sh, spread over jobs that run at the same time.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server and browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version and components come from server/rust-toolchain.toml.
+      - run: rustup toolchain install
+        working-directory: server
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: server
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: scripts/ci.sh fmt
+      - run: scripts/ci.sh clippy
+      - run: scripts/ci.sh test
+      # These two use the debug build. Google Chrome is part of the runner's image.
+      - run: scripts/ci.sh restore
+      - run: scripts/ci.sh browser
+
+  http:
+    name: Tests over HTTP
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+        working-directory: server
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: server
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: scripts/ci.sh http
+
+  dependencies:
+    name: Dependencies (advisories, licences, unused)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+        working-directory: server
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # The licence texts are read from the installed packages.
+      - run: npm ci --ignore-scripts
+      - run: scripts/ci.sh deny
+      - run: scripts/ci.sh unused
+
+  repository:
+    name: Web app, migrations, secrets, workflows, shell scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The secret scan reads the whole history.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: scripts/ci.sh web
+      - run: scripts/ci.sh migrations
+      - run: scripts/ci.sh secrets
+      - run: scripts/ci.sh workflows
+      - run: scripts/ci.sh shell

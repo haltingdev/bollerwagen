@@ -1,0 +1,9 @@
+{
+  "extends": "@bollerwagen/tsconfig/base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": []
+  },
+  "include": ["src"]
+}

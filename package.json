@@ -1,0 +1,16 @@
+{
+  "name": "bollerwagen",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "workspaces": ["web", "shared", "tsconfig", "tests"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "npm run dev -w @bollerwagen/web",
+    "dev:all": "scripts/dev.sh",
+    "demo-data": "scripts/dev.sh demo-data",
+    "build": "npm run build -w @bollerwagen/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "contract": "npm run contract -w @bollerwagen/web --",
+    "test:http": "scripts/test-http.sh"
+  }
+}

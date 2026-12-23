@@ -1,0 +1,12 @@
+node_modules/
+target/
+dist/
+.DS_Store
+
+# never commit: settings, keys, databases, uploads
+.env
+*.key
+*.pem
+*.db
+*.db-*
+data/

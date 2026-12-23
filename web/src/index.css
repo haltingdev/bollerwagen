@@ -1,0 +1,279 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/inter-tight';
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Use colours only through these names:
+ *   brand-*  main colour (teal/green) for actions, active navigation, highlights
+ *   slate-*  neutrals for text, borders, surfaces
+ * Status colours only by meaning: danger (delete, error, sick), warning (open, notice), success (done);
+ *   per tone: text (`text-danger`), strong text (`-strong`), surface (`-soft`), border (`-line`).
+ *   Notice boxes: `notice-warning` / `notice-success` / `notice-danger`. Badges: `badge tone-*`.
+ *   Raw palettes only for data (group colours, calendar kinds, bars in charts).
+ */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Inter Tight Variable', 'Inter Variable', system-ui, sans-serif;
+
+  --color-brand-50: #ebfdf8;
+  --color-brand-100: #cdf9ee;
+  --color-brand-200: #9ef1dd;
+  --color-brand-300: #62e3c6;
+  --color-brand-400: #27cdab;
+  --color-brand-500: #0db394;
+  --color-brand-600: #04917a;
+  --color-brand-700: #077464;
+  --color-brand-800: #0b5c51;
+  --color-brand-900: #0d4c44;
+
+  --color-page: #f1f5f8;
+
+  /* Status tones (contrast as text on white ≥ 4.5 : 1) */
+  --color-danger: #dc2626;
+  --color-danger-strong: #b91c1c;
+  --color-danger-soft: #fff1f2;
+  --color-danger-line: #fecdd3;
+  --color-warning: #b45309;
+  --color-warning-strong: #92400e;
+  --color-warning-soft: #fffbeb;
+  --color-warning-line: #fde68a;
+  --color-success: #047857;
+  --color-success-strong: #065f46;
+  --color-success-soft: #ecfdf5;
+  --color-success-line: #a7f3d0;
+  /* slightly darker than Tailwind (#64748b): helper text reaches 4.7 : 1 on the page background, too (WCAG AA) */
+  --color-slate-500: #5f6e82;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 20px -8px rgb(15 23 42 / 0.08);
+  --shadow-card-hover: 0 2px 4px rgb(15 23 42 / 0.05), 0 12px 28px -10px rgb(15 23 42 / 0.14);
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-slate-800 antialiased;
+  }
+  /* Tailwind v4 no longer sets a hand cursor on buttons; the same everywhere as for links */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    @apply bg-brand-100 text-brand-900;
+  }
+  /* Digits in tables and figures line up */
+  table,
+  dl {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Reduced motion: transitions only short, state changes stay visible */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-slate-900;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+}
+
+/* --- Components --- */
+
+@utility btn {
+  @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand-700 text-white shadow-sm shadow-slate-900/10 hover:bg-brand-800;
+}
+@utility btn-secondary {
+  @apply btn border border-slate-200 bg-white text-slate-700 shadow-sm shadow-slate-900/5 hover:border-slate-300 hover:bg-slate-50;
+}
+@utility btn-danger {
+  @apply btn border border-danger-line bg-white text-danger hover:bg-danger-soft;
+}
+/* quiet action in table rows and lists */
+@utility link-danger {
+  @apply inline-flex items-center gap-1 rounded text-sm font-medium text-danger hover:text-danger-strong hover:underline disabled:opacity-50;
+}
+@utility btn-ghost {
+  @apply btn text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+}
+@utility input {
+  @apply h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 shadow-sm shadow-slate-900/5 transition placeholder:text-slate-500 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-medium text-slate-600;
+}
+@utility card {
+  @apply rounded-(--radius-card) border border-slate-200/70 bg-white p-5 shadow-(--shadow-card);
+}
+/* small section heading in cards (normal case, no letter spacing) */
+@utility eyebrow {
+  @apply text-xs font-medium text-slate-500;
+}
+/* section heading inside a card (master data, family, history …) */
+@utility section-title {
+  @apply text-sm font-semibold text-slate-900;
+}
+/* Badge (status, group, counter): same shape, size and weight; the colour comes from the status map in use */
+@utility badge {
+  @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap;
+}
+/*
+ * Named tones for badges and tiles; colour only with a meaning.
+ * Group colours (lib/groups.tsx) and calendar kinds (calendar/kinds.ts) have their own palettes.
+ */
+@utility tone-neutral {
+  @apply bg-slate-100 text-slate-600;
+}
+/* finished, no longer current */
+@utility tone-muted {
+  @apply bg-slate-100 text-slate-500;
+}
+@utility tone-brand {
+  @apply bg-brand-100 text-brand-800;
+}
+/* done, approved, granted */
+@utility tone-success {
+  @apply bg-emerald-100 text-emerald-800;
+}
+/* open, requested, waiting */
+@utility tone-warning {
+  @apply bg-amber-100 text-amber-800;
+}
+/* sick, rejected, error */
+@utility tone-danger {
+  @apply bg-rose-100 text-rose-800;
+}
+/* information, received */
+@utility tone-info {
+  @apply bg-sky-100 text-sky-800;
+}
+/* poll, appointment with the family */
+@utility tone-accent {
+  @apply bg-violet-100 text-violet-800;
+}
+/* new, own selection */
+@utility tone-strong {
+  @apply bg-brand-700 text-white;
+}
+/* Notice box: border, surface, text colour; spacing and font size are set where it is used */
+@utility notice-warning {
+  @apply rounded-lg border border-warning-line bg-warning-soft text-warning-strong;
+}
+@utility notice-success {
+  @apply rounded-lg border border-success-line bg-success-soft text-success-strong;
+}
+@utility notice-danger {
+  @apply rounded-lg border border-danger-line bg-danger-soft text-danger-strong;
+}
+/* Icon in a tile. Neutral by default (`icon-chip tone-neutral`); colour only if it means something
+   (calendar kind, report kind, group) */
+@utility icon-chip {
+  @apply inline-flex size-9 shrink-0 items-center justify-center rounded-lg;
+}
+
+@layer components {
+  .table {
+    @apply w-full text-left text-sm;
+  }
+  .table th {
+    @apply border-b border-slate-200 px-2.5 py-2.5 text-xs font-medium text-slate-500;
+  }
+  .table td {
+    @apply border-b border-slate-100 px-2.5 py-3 align-middle;
+  }
+  /* first/last column flush with the card content */
+  .table :is(th, td):first-child {
+    @apply pl-0;
+  }
+  .table :is(th, td):last-child {
+    @apply pr-0;
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table tbody tr {
+    @apply transition-colors hover:bg-slate-50/70;
+  }
+}
+
+/* Rendered wiki content (Markdown): calm typography for reading */
+.wiki-content {
+  @apply max-w-[72ch] text-[15px] leading-relaxed text-slate-800;
+}
+.wiki-content > * + * {
+  @apply mt-4;
+}
+.wiki-content h1,
+.wiki-content h2 {
+  @apply mt-9 text-xl font-semibold text-slate-900;
+}
+.wiki-content h3,
+.wiki-content h4 {
+  @apply mt-7 text-base font-semibold text-slate-900;
+}
+.wiki-content > :first-child {
+  @apply mt-0;
+}
+.wiki-content a {
+  @apply text-brand-700 underline decoration-brand-700/30 underline-offset-2 hover:decoration-brand-700;
+}
+.wiki-content .wiki-missing {
+  @apply text-danger-strong underline decoration-danger-strong/50 decoration-dotted underline-offset-2;
+}
+.wiki-content a.wiki-missing:hover {
+  @apply decoration-solid;
+}
+.wiki-content ul {
+  @apply list-disc space-y-1 pl-6;
+}
+.wiki-content ol {
+  @apply list-decimal space-y-1 pl-6;
+}
+.wiki-content li:has(> input[type='checkbox']) {
+  @apply -ml-6 list-none;
+}
+.wiki-content input[type='checkbox'] {
+  @apply mr-2 accent-brand-600;
+}
+.wiki-content blockquote {
+  @apply border-l-2 border-slate-200 pl-4 text-slate-600;
+}
+.wiki-content code {
+  @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-[13px];
+}
+.wiki-content pre {
+  @apply overflow-x-auto rounded-lg bg-slate-100 p-4;
+}
+.wiki-content pre code {
+  @apply bg-transparent p-0;
+}
+.wiki-content table {
+  @apply block w-full overflow-x-auto text-sm;
+}
+.wiki-content th,
+.wiki-content td {
+  @apply border border-slate-200 px-3 py-2 text-left align-top;
+}
+.wiki-content th {
+  @apply bg-slate-50 font-medium;
+}
+.wiki-content img {
+  @apply max-h-[32rem] rounded-lg border border-slate-200;
+}
+.wiki-content hr {
+  @apply my-8 border-slate-200;
+}

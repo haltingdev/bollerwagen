@@ -1,0 +1,21 @@
+{
+  "name": "@bollerwagen/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure calculation and formatting rules of the kita app: dates, times, vacation days, public holidays, staffing, list of permissions. No database, no Node APIs. The server has the same rules in Rust, tested against shared/vectors. Used as TypeScript source.",
+  "exports": {
+    "./dates": "./src/dates.ts",
+    "./time": "./src/time.ts",
+    "./leave-days": "./src/leave-days.ts",
+    "./state-holidays": "./src/state-holidays.ts",
+    "./permissions": "./src/permissions.ts",
+    "./staffing": "./src/staffing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@bollerwagen/tsconfig": "*"
+  }
+}

@@ -1,0 +1,23 @@
+name: Something doesn't work / Etwas funktioniert nicht
+description: English or German. Please no real names, photos or documents of a kita.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+      description: What did you expect instead? Screenshots only with demo data.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: From /api/health (build.version and build.gitSha)
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: This report contains no real data about children, families or staff.
+          required: true

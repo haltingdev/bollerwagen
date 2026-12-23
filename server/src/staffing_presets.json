@@ -1,0 +1,270 @@
+{
+ "presets": {
+  "BE": {
+   "state": "BE",
+   "label": "Berlin (KitaFöG/VOKitaFöG)",
+   "asOf": "2027-01-01",
+   "fullTimeHours": 38.5,
+   "scopes": [
+    {
+     "key": "halbtag",
+     "label": "Halbtag (4–5 Std.)",
+     "above": 0,
+     "upTo": 5
+    },
+    {
+     "key": "teilzeit",
+     "label": "Teilzeit (über 5–7 Std.)",
+     "above": 5,
+     "upTo": 7
+    },
+    {
+     "key": "ganztag",
+     "label": "Ganztag (über 7–9 Std.)",
+     "above": 7,
+     "upTo": 9
+    },
+    {
+     "key": "erweitert",
+     "label": "Erweiterter Ganztag (über 9 Std.)",
+     "above": 9,
+     "upTo": null,
+     "baseScope": "ganztag"
+    }
+   ],
+   "ageBands": [
+    {
+     "key": "u2",
+     "label": "unter 2 Jahre",
+     "fromMonths": 0,
+     "toMonths": 24
+    },
+    {
+     "key": "u3",
+     "label": "2 bis 3 Jahre",
+     "fromMonths": 24,
+     "toMonths": 36
+    },
+    {
+     "key": "ue3",
+     "label": "ab 3 Jahre",
+     "fromMonths": 36,
+     "toMonths": null
+    }
+   ],
+   "childrenPerFte": {
+    "u2": {
+     "halbtag": 6,
+     "teilzeit": 4,
+     "ganztag": 2.75
+    },
+    "u3": {
+     "halbtag": 7,
+     "teilzeit": 5,
+     "ganztag": 3.75
+    },
+    "ue3": {
+     "halbtag": 14,
+     "teilzeit": 11,
+     "ganztag": 9
+    }
+   },
+   "flags": [
+    {
+     "key": "integration",
+     "label": "Integration",
+     "hint": "Kind mit (drohender) Behinderung, Bescheid über zusätzlichen Förderbedarf (I-Status)"
+    },
+    {
+     "key": "integration_high",
+     "label": "Integration erhöht",
+     "hint": "Bescheid über wesentlich erhöhten Bedarf an sozialpädagogischer Hilfe"
+    },
+    {
+     "key": "berlinpass",
+     "label": "berlinpass-BuT",
+     "hint": "Leistungen für Bildung und Teilhabe"
+    },
+    {
+     "key": "language_voucher",
+     "label": "Sprachförderung",
+     "hint": "Sprachfördergutschein: zur vorschulischen Sprachförderung verpflichtet"
+    }
+   ],
+   "surcharges": [
+    {
+     "key": "extended",
+     "label": "Erweiterter Ganztag",
+     "fte": 0.015,
+     "scopes": [
+      "erweitert"
+     ],
+     "source": "VOKitaFöG § 15"
+    },
+    {
+     "key": "integration",
+     "label": "Integration",
+     "fte": 0.25,
+     "flags": [
+      "integration"
+     ],
+     "group": "integration",
+     "source": "VOKitaFöG § 16 Abs. 1"
+    },
+    {
+     "key": "integration_high",
+     "label": "Integration, wesentlich erhöht",
+     "fte": 0.5,
+     "flags": [
+      "integration_high"
+     ],
+     "group": "integration",
+     "source": "VOKitaFöG § 16 Abs. 2"
+    },
+    {
+     "key": "language",
+     "label": "Sprachförderung",
+     "fte": 0.03,
+     "flags": [
+      "language_voucher"
+     ],
+     "group": "participation",
+     "source": "VOKitaFöG § 17 Abs. 2"
+    },
+    {
+     "key": "participation",
+     "label": "Partizipation",
+     "fte": 0.03,
+     "flags": [
+      "berlinpass"
+     ],
+     "minShare": {
+      "share": 0.2,
+      "of": [
+       "berlinpass",
+       "language_voucher"
+      ]
+     },
+     "group": "participation",
+     "source": "VOKitaFöG § 17 Abs. 1"
+    },
+    {
+     "key": "participation_high",
+     "label": "Partizipation, erhöht",
+     "fte": 0.04,
+     "flags": [
+      "berlinpass",
+      "language_voucher"
+     ],
+     "minShare": {
+      "share": 0.4,
+      "of": [
+       "berlinpass",
+       "language_voucher"
+      ]
+     },
+     "group": "participation",
+     "source": "VOKitaFöG § 17 Abs. 3"
+    }
+   ],
+   "leadershipChildrenPerFte": 85,
+   "notes": [
+    "Der Personalbedarf richtet sich nach belegten Plätzen, Alter und bewilligtem Betreuungsumfang (VOKitaFöG § 19).",
+    "Alter wird am Monatsersten gerechnet. Das Jugendamt kann Stichtage anders setzen – maßgeblich bleibt die Personalberechnung des Jugendamts.",
+    "Der Partizipationszuschlag wird amtlich am 1. November für das Folgejahr festgestellt; hier wird der Anteil im jeweiligen Monat gerechnet.",
+    "Bis 31.12.2026 galten statt des Partizipationszuschlags die Zuschläge für ndH und QM/MSS – sie sind hier nicht abgebildet.",
+    "Leitung: 38,5 Wochenstunden je 85 Kinder (KitaFöG § 11 Abs. 2 Nr. 4), getrennt vom pädagogischen Personal ausgewiesen."
+   ],
+   "sources": [
+    {
+     "label": "KitaFöG § 11 Personalausstattung (gültig ab 24.12.2025)",
+     "url": "https://gesetze.berlin.de/perma?j=KitaRefG_BE_!_11"
+    },
+    {
+     "label": "KitaFöG § 5 Betreuungsumfang",
+     "url": "https://gesetze.berlin.de/perma?j=KitaRefG_BE_!_5"
+    },
+    {
+     "label": "VOKitaFöG § 15 Zuschlag verlängerte Betreuung",
+     "url": "https://gesetze.berlin.de/perma?j=KitaF%C3%B6GV_BE_!_15"
+    },
+    {
+     "label": "VOKitaFöG § 16 Kinder mit Behinderungen",
+     "url": "https://gesetze.berlin.de/perma?j=KitaF%C3%B6GV_BE_!_16"
+    },
+    {
+     "label": "VOKitaFöG § 17 berlinpass-BuT und Sprachfördergutschein (gültig ab 08.10.2026)",
+     "url": "https://gesetze.berlin.de/perma?j=KitaF%C3%B6GV_BE_!_17"
+    },
+    {
+     "label": "VOKitaFöG § 19 Personalbemessung",
+     "url": "https://gesetze.berlin.de/perma?j=KitaF%C3%B6GV_BE_!_19"
+    }
+   ]
+  }
+ },
+ "empty": {
+  "state": null,
+  "label": "Eigene Regel",
+  "asOf": null,
+  "fullTimeHours": 39,
+  "scopes": [
+   {
+    "key": "halbtag",
+    "label": "bis 5 Std.",
+    "above": 0,
+    "upTo": 5
+   },
+   {
+    "key": "teilzeit",
+    "label": "über 5–7 Std.",
+    "above": 5,
+    "upTo": 7
+   },
+   {
+    "key": "ganztag",
+    "label": "über 7 Std.",
+    "above": 7,
+    "upTo": null
+   }
+  ],
+  "ageBands": [
+   {
+    "key": "u3",
+    "label": "unter 3 Jahren",
+    "fromMonths": 0,
+    "toMonths": 36
+   },
+   {
+    "key": "ue3",
+    "label": "ab 3 Jahren",
+    "fromMonths": 36,
+    "toMonths": null
+   }
+  ],
+  "childrenPerFte": {
+   "u3": {
+    "halbtag": null,
+    "teilzeit": null,
+    "ganztag": null
+   },
+   "ue3": {
+    "halbtag": null,
+    "teilzeit": null,
+    "ganztag": null
+   }
+  },
+  "surcharges": [],
+  "flags": [
+   {
+    "key": "integration",
+    "label": "Integration (I-Status)"
+   }
+  ],
+  "leadershipChildrenPerFte": null,
+  "notes": [
+   "Für dieses Bundesland gibt es noch keine Vorlage. Bitte die Werte aus der Personalberechnung bzw. Betriebserlaubnis eintragen."
+  ],
+  "sources": []
+ }
+}

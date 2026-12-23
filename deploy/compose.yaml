@@ -1,0 +1,49 @@
+# Bollerwagen on a server of your own: the app, and Caddy in front of it (HTTPS with Let's Encrypt).
+# Guide: README.md (German: README.de.md) in this folder.
+name: bollerwagen
+
+services:
+  app:
+    # Built on this machine: ../server/scripts/build-image.sh -t bollerwagen:local --load
+    # THE ONE SPOT TO CHANGE once images are published: the image's name, and
+    # `pull_policy` goes.
+    image: bollerwagen:local
+    pull_policy: never
+    # so that `docker compose run app <command>` runs a command of the program (`help` lists them)
+    entrypoint: ["/app/bollerwagen-server"]
+    restart: unless-stopped
+    # the server takes up to 20 seconds to finish what it is doing; killed earlier, it leaves its lease behind
+    stop_grace_period: 30s
+    env_file: .env
+    environment:
+      # exactly one proxy (Caddy) in front: the client's address is the last one in X-Forwarded-For
+      TRUST_PROXY: "1"
+    volumes:
+      - data:/data
+      # backups on the same server (BACKUP_DIR=/backups), as long as there is no bucket for them
+      - backups:/backups
+    # no port to the outside: only Caddy talks to the app
+
+  caddy:
+    image: caddy:2.10
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    command: caddy reverse-proxy --from ${DOMAIN:?set DOMAIN in .env} --to app:3000
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - app
+
+  # Virus scan of uploads (optional, takes about 1.5 GB of memory). To turn it on, uncomment this and set
+  # CLAMAV_HOST=clamav in .env. Then nothing is stored unless the scanner has answered.
+  # clamav:
+  #   image: clamav/clamav-debian:1.4
+  #   restart: unless-stopped
+
+volumes:
+  data:
+  backups:
+  caddy-data:

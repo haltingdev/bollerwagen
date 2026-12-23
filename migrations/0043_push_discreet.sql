@@ -1,0 +1,1 @@
+ALTER TABLE `push_subscriptions` ADD `discreet` integer DEFAULT false NOT NULL;

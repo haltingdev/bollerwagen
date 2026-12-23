@@ -1,0 +1,1044 @@
+{
+  "about": "Test vectors of the product interface, contract version 2. See product-interface.md. MIT licence.",
+  "contract": 2,
+  "heartbeat": {
+    "documents": [
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": 87.5,
+            "requests": 1834
+          },
+          "instance": "kita-sonnenschein",
+          "jobs": {
+            "failing": [
+              "nightly_digest"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": 0
+          },
+          "metrics": {
+            "children": 48.0,
+            "families": 41.0,
+            "staff": 9.0
+          },
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/data/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "full heartbeat",
+        "valid": true
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": null,
+            "gitSha": "unknown",
+            "version": "dev"
+          },
+          "http": {
+            "errors5xx": 0,
+            "p95Ms": null,
+            "requests": 0
+          },
+          "instance": "acme",
+          "jobs": {
+            "failing": []
+          },
+          "lastMigration": null,
+          "mail": {
+            "failed24h": 0,
+            "queued": 0
+          },
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T11:58:00Z",
+          "storage": {
+            "databases": [],
+            "volumeFreeBytes": null
+          }
+        },
+        "name": "minimal heartbeat: no metrics field, nulls",
+        "valid": true
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": 87.5,
+            "requests": 1834
+          },
+          "instance": "kita-sonnenschein",
+          "jobs": {
+            "failing": [
+              "nightly_digest"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": 0
+          },
+          "metrics": {
+            "children": 48.0,
+            "families": 41.0,
+            "staff": 9.0
+          },
+          "schema": 1,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/data/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "schema 1 is refused",
+        "valid": false
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": 87.5,
+            "requests": 1834
+          },
+          "instance": "kita-sonnenschein",
+          "jobs": {
+            "failing": [
+              "nightly_digest"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": 0
+          },
+          "metrics": {
+            "children": 48.0,
+            "families": 41.0,
+            "staff": 9.0
+          },
+          "region": "fr-par",
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/data/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "an unknown field is refused",
+        "valid": false
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": 87.5
+          },
+          "instance": "kita-sonnenschein",
+          "jobs": {
+            "failing": [
+              "nightly_digest"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": 0
+          },
+          "metrics": {
+            "children": 48.0,
+            "families": 41.0,
+            "staff": 9.0
+          },
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/data/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "a missing field is refused",
+        "valid": false
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": 87.5,
+            "requests": 1834
+          },
+          "instance": "Kita_1",
+          "jobs": {
+            "failing": [
+              "nightly_digest"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": 0
+          },
+          "metrics": {
+            "children": 48.0,
+            "families": 41.0,
+            "staff": 9.0
+          },
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/data/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "instance ids are 3-40 of a-z, 0-9 and -, no - at either end",
+        "valid": false
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": 87.5,
+            "requests": 1834
+          },
+          "instance": "kita-sonnenschein",
+          "jobs": {
+            "failing": [
+              "nightly_digest"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": 0
+          },
+          "metrics": {
+            "Children": 1.0
+          },
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/data/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "metric names are a-z, 0-9 and _, starting with a letter, at most 40",
+        "valid": false
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": 87.5,
+            "requests": 1834
+          },
+          "instance": "kita-sonnenschein",
+          "jobs": {
+            "failing": [
+              "nightly_digest"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": 0
+          },
+          "metrics": {
+            "m00": 1.0,
+            "m01": 1.0,
+            "m02": 1.0,
+            "m03": 1.0,
+            "m04": 1.0,
+            "m05": 1.0,
+            "m06": 1.0,
+            "m07": 1.0,
+            "m08": 1.0,
+            "m09": 1.0,
+            "m10": 1.0,
+            "m11": 1.0,
+            "m12": 1.0,
+            "m13": 1.0,
+            "m14": 1.0,
+            "m15": 1.0,
+            "m16": 1.0,
+            "m17": 1.0,
+            "m18": 1.0,
+            "m19": 1.0,
+            "m20": 1.0,
+            "m21": 1.0,
+            "m22": 1.0,
+            "m23": 1.0,
+            "m24": 1.0,
+            "m25": 1.0,
+            "m26": 1.0,
+            "m27": 1.0,
+            "m28": 1.0,
+            "m29": 1.0,
+            "m30": 1.0,
+            "m31": 1.0,
+            "m32": 1.0
+          },
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/data/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "at most 32 metrics",
+        "valid": false
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": 87.5,
+            "requests": 1834
+          },
+          "instance": "kita-sonnenschein",
+          "jobs": {
+            "failing": [
+              "job0",
+              "job1",
+              "job2",
+              "job3",
+              "job4",
+              "job5",
+              "job6",
+              "job7",
+              "job8",
+              "job9",
+              "job10",
+              "job11",
+              "job12",
+              "job13",
+              "job14",
+              "job15",
+              "job16",
+              "job17",
+              "job18",
+              "job19",
+              "job20",
+              "job21",
+              "job22",
+              "job23",
+              "job24",
+              "job25",
+              "job26",
+              "job27",
+              "job28",
+              "job29",
+              "job30",
+              "job31",
+              "job32"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": 0
+          },
+          "metrics": {
+            "children": 48.0,
+            "families": 41.0,
+            "staff": 9.0
+          },
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/data/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "at most 32 failing jobs",
+        "valid": false
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": -1.0,
+            "requests": 1834
+          },
+          "instance": "kita-sonnenschein",
+          "jobs": {
+            "failing": [
+              "nightly_digest"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": 0
+          },
+          "metrics": {
+            "children": 48.0,
+            "families": 41.0,
+            "staff": 9.0
+          },
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/data/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "p95Ms is not negative",
+        "valid": false
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": 87.5,
+            "requests": 1834
+          },
+          "instance": "kita-sonnenschein",
+          "jobs": {
+            "failing": [
+              "nightly_digest"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": 0
+          },
+          "metrics": {
+            "children": 48.0,
+            "families": 41.0,
+            "staff": 9.0
+          },
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/var/lib/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "database paths are /data/<name>.db",
+        "valid": false
+      },
+      {
+        "document": {
+          "build": {
+            "builtAt": "2026-12-20T09:15:00Z",
+            "gitSha": "9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e",
+            "version": "1.4.2"
+          },
+          "http": {
+            "errors5xx": 2,
+            "p95Ms": 87.5,
+            "requests": 1834
+          },
+          "instance": "kita-sonnenschein",
+          "jobs": {
+            "failing": [
+              "nightly_digest"
+            ]
+          },
+          "lastMigration": "0042_add_pickup_persons",
+          "mail": {
+            "failed24h": 1,
+            "queued": -1
+          },
+          "metrics": {
+            "children": 48.0,
+            "families": 41.0,
+            "staff": 9.0
+          },
+          "schema": 2,
+          "sentAt": "2026-12-21T11:59:58Z",
+          "startedAt": "2026-12-21T03:00:12Z",
+          "storage": {
+            "databases": [
+              {
+                "bytes": 52428800,
+                "path": "/data/kita.db",
+                "walBytes": 4194304
+              }
+            ],
+            "volumeFreeBytes": 8589934592
+          }
+        },
+        "name": "counters are whole numbers, not negative",
+        "valid": false
+      }
+    ],
+    "keyLists": [
+      {
+        "env": "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ]
+      },
+      {
+        "env": "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7,c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7",
+          "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00"
+        ]
+      },
+      {
+        "env": " 3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7 , c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00 ,",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7",
+          "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00"
+        ]
+      }
+    ],
+    "responses": [
+      {
+        "billing": null,
+        "document": {},
+        "limits": {},
+        "mail": null
+      },
+      {
+        "billing": null,
+        "document": {
+          "mail": null
+        },
+        "limits": {},
+        "mail": null
+      },
+      {
+        "billing": null,
+        "document": {
+          "mail": {
+            "relayUrl": "https://relay.example.net",
+            "token": "k2026a.eyJ2IjoxLCJ0eXAiOiJpbnN0YW5jZSJ9.c2lnbmF0dXJl",
+            "undeliverable": [
+              {
+                "address": "e8846d1b748ea1d8",
+                "at": "2026-12-19T08:30:00Z",
+                "kind": "bounce"
+              },
+              {
+                "address": "5c23390ec792103a",
+                "at": "2026-12-20T17:02:11Z",
+                "kind": "complaint"
+              }
+            ]
+          },
+          "notice": "fields a client doesn't know are ignored"
+        },
+        "limits": {},
+        "mail": {
+          "relayUrl": "https://relay.example.net",
+          "token": "k2026a.eyJ2IjoxLCJ0eXAiOiJpbnN0YW5jZSJ9.c2lnbmF0dXJl",
+          "undeliverable": [
+            {
+              "address": "e8846d1b748ea1d8",
+              "at": "2026-12-19T08:30:00Z",
+              "kind": "bounce"
+            },
+            {
+              "address": "5c23390ec792103a",
+              "at": "2026-12-20T17:02:11Z",
+              "kind": "complaint"
+            }
+          ]
+        }
+      },
+      {
+        "billing": "free",
+        "document": {
+          "billing": "free",
+          "limits": {},
+          "mail": null
+        },
+        "limits": {},
+        "mail": null
+      },
+      {
+        "billing": "paid",
+        "document": {
+          "billing": "paid",
+          "limits": {
+            "children": 50,
+            "file_bytes": 10737418240
+          },
+          "mail": null
+        },
+        "limits": {
+          "children": 50,
+          "file_bytes": 10737418240
+        },
+        "mail": null
+      }
+    ],
+    "signing": {
+      "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+      "header": "t=1797854400,v1=2e030df9f1a1a3a4836f48e4879d7af33ec1b2f41ecdd1defc54945aa002b888",
+      "key": "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7",
+      "now": "2026-12-21T12:00:00Z"
+    },
+    "verify": [
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "t=1797854400,v1=2e030df9f1a1a3a4836f48e4879d7af33ec1b2f41ecdd1defc54945aa002b888",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ],
+        "name": "signed with the key",
+        "valid": true
+      },
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "t=1797854400,v1=b06e9cbe2255dfd778f22579d11015b7cdd0931b56ba8152255d25371f95069a",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7",
+          "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00"
+        ],
+        "name": "any configured key may sign",
+        "valid": true
+      },
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "t=1797854400,v1=b06e9cbe2255dfd778f22579d11015b7cdd0931b56ba8152255d25371f95069a",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ],
+        "name": "a key that isn't configured",
+        "valid": false
+      },
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "t=1797854280,v1=7b2b29890bc58dcb6d38e08dcd8f542b853f786351268ffbebc851019cb8c7f1",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ],
+        "name": "120 s old is still accepted",
+        "valid": true
+      },
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "t=1797854279,v1=607946c3ab3f06b21825e526429ce764ad01d5d5341b5bcac4dfee9ec5b2d0de",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ],
+        "name": "121 s old is refused",
+        "valid": false
+      },
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "t=1797854520,v1=4ef1a617041ed0dafb1341484baec19e79690bd2eaf4087189e35d6da6a75233",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ],
+        "name": "120 s ahead is still accepted",
+        "valid": true
+      },
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "t=1797854521,v1=32a7056890725b15252308c434abebf9ad1c257099a48cbeaf48140595fe60a8",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ],
+        "name": "121 s ahead is refused",
+        "valid": false
+      },
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1835},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "t=1797854400,v1=2e030df9f1a1a3a4836f48e4879d7af33ec1b2f41ecdd1defc54945aa002b888",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ],
+        "name": "the body changed after signing",
+        "valid": false
+      },
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "t=1797854400,v1=2E030DF9F1A1A3A4836F48E4879D7AF33EC1B2F41ECDD1DEFC54945AA002B888",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ],
+        "name": "hex in upper case is accepted",
+        "valid": true
+      },
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "v1=00",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ],
+        "name": "no t=",
+        "valid": false
+      },
+      {
+        "body": "{\"build\":{\"builtAt\":\"2026-12-20T09:15:00Z\",\"gitSha\":\"9f2c4e1a7b3d5f6e8a0c2e4f6a8b0d2e4f6a8c0e\",\"version\":\"1.4.2\"},\"http\":{\"errors5xx\":2,\"p95Ms\":87.5,\"requests\":1834},\"instance\":\"kita-sonnenschein\",\"jobs\":{\"failing\":[\"nightly_digest\"]},\"lastMigration\":\"0042_add_pickup_persons\",\"mail\":{\"failed24h\":1,\"queued\":0},\"metrics\":{\"children\":48.0,\"families\":41.0,\"staff\":9.0},\"schema\":2,\"sentAt\":\"2026-12-21T11:59:58Z\",\"startedAt\":\"2026-12-21T03:00:12Z\",\"storage\":{\"databases\":[{\"bytes\":52428800,\"path\":\"/data/kita.db\",\"walBytes\":4194304}],\"volumeFreeBytes\":8589934592}}",
+        "header": "t=1797854400,v1=abcd",
+        "keys": [
+          "3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7"
+        ],
+        "name": "a signature that isn't 64 hex characters",
+        "valid": false
+      }
+    ]
+  },
+  "mail": {
+    "addressHashes": [
+      {
+        "address": "anna@example.org",
+        "hash": "a3bf86238a1c59bd"
+      },
+      {
+        "address": "  Anna@Example.ORG ",
+        "hash": "a3bf86238a1c59bd"
+      },
+      {
+        "address": "ünïcode@exämple.org",
+        "hash": "2780123ef3e8db91"
+      }
+    ],
+    "send": [
+      {
+        "name": "full request",
+        "request": {
+          "html": "<p>Hallo,</p><p>der Elternabend ist am Donnerstag um 19 Uhr.</p>",
+          "replyTo": "leitung@example.org",
+          "subject": "Elternabend am Donnerstag",
+          "text": "Hallo,\n\nder Elternabend ist am Donnerstag um 19 Uhr.\n",
+          "to": [
+            "anna@example.org",
+            "ben@example.org"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "name": "text only",
+        "request": {
+          "subject": "Hallo",
+          "text": "Hallo",
+          "to": [
+            "anna@example.org"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "name": "no recipient",
+        "request": {
+          "html": "<p>Hallo,</p><p>der Elternabend ist am Donnerstag um 19 Uhr.</p>",
+          "replyTo": "leitung@example.org",
+          "subject": "Elternabend am Donnerstag",
+          "text": "Hallo,\n\nder Elternabend ist am Donnerstag um 19 Uhr.\n",
+          "to": []
+        },
+        "valid": false
+      },
+      {
+        "name": "at most 100 recipients",
+        "request": {
+          "html": "<p>Hallo,</p><p>der Elternabend ist am Donnerstag um 19 Uhr.</p>",
+          "replyTo": "leitung@example.org",
+          "subject": "Elternabend am Donnerstag",
+          "text": "Hallo,\n\nder Elternabend ist am Donnerstag um 19 Uhr.\n",
+          "to": [
+            "p0@example.org",
+            "p1@example.org",
+            "p2@example.org",
+            "p3@example.org",
+            "p4@example.org",
+            "p5@example.org",
+            "p6@example.org",
+            "p7@example.org",
+            "p8@example.org",
+            "p9@example.org",
+            "p10@example.org",
+            "p11@example.org",
+            "p12@example.org",
+            "p13@example.org",
+            "p14@example.org",
+            "p15@example.org",
+            "p16@example.org",
+            "p17@example.org",
+            "p18@example.org",
+            "p19@example.org",
+            "p20@example.org",
+            "p21@example.org",
+            "p22@example.org",
+            "p23@example.org",
+            "p24@example.org",
+            "p25@example.org",
+            "p26@example.org",
+            "p27@example.org",
+            "p28@example.org",
+            "p29@example.org",
+            "p30@example.org",
+            "p31@example.org",
+            "p32@example.org",
+            "p33@example.org",
+            "p34@example.org",
+            "p35@example.org",
+            "p36@example.org",
+            "p37@example.org",
+            "p38@example.org",
+            "p39@example.org",
+            "p40@example.org",
+            "p41@example.org",
+            "p42@example.org",
+            "p43@example.org",
+            "p44@example.org",
+            "p45@example.org",
+            "p46@example.org",
+            "p47@example.org",
+            "p48@example.org",
+            "p49@example.org",
+            "p50@example.org",
+            "p51@example.org",
+            "p52@example.org",
+            "p53@example.org",
+            "p54@example.org",
+            "p55@example.org",
+            "p56@example.org",
+            "p57@example.org",
+            "p58@example.org",
+            "p59@example.org",
+            "p60@example.org",
+            "p61@example.org",
+            "p62@example.org",
+            "p63@example.org",
+            "p64@example.org",
+            "p65@example.org",
+            "p66@example.org",
+            "p67@example.org",
+            "p68@example.org",
+            "p69@example.org",
+            "p70@example.org",
+            "p71@example.org",
+            "p72@example.org",
+            "p73@example.org",
+            "p74@example.org",
+            "p75@example.org",
+            "p76@example.org",
+            "p77@example.org",
+            "p78@example.org",
+            "p79@example.org",
+            "p80@example.org",
+            "p81@example.org",
+            "p82@example.org",
+            "p83@example.org",
+            "p84@example.org",
+            "p85@example.org",
+            "p86@example.org",
+            "p87@example.org",
+            "p88@example.org",
+            "p89@example.org",
+            "p90@example.org",
+            "p91@example.org",
+            "p92@example.org",
+            "p93@example.org",
+            "p94@example.org",
+            "p95@example.org",
+            "p96@example.org",
+            "p97@example.org",
+            "p98@example.org",
+            "p99@example.org",
+            "p100@example.org"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "name": "a recipient with a display name",
+        "request": {
+          "html": "<p>Hallo,</p><p>der Elternabend ist am Donnerstag um 19 Uhr.</p>",
+          "replyTo": "leitung@example.org",
+          "subject": "Elternabend am Donnerstag",
+          "text": "Hallo,\n\nder Elternabend ist am Donnerstag um 19 Uhr.\n",
+          "to": [
+            "Anna <anna@example.org>"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "name": "the subject is one line",
+        "request": {
+          "html": "<p>Hallo,</p><p>der Elternabend ist am Donnerstag um 19 Uhr.</p>",
+          "replyTo": "leitung@example.org",
+          "subject": "Hallo\r\nBcc: x@example.org",
+          "text": "Hallo,\n\nder Elternabend ist am Donnerstag um 19 Uhr.\n",
+          "to": [
+            "anna@example.org",
+            "ben@example.org"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "name": "the text is required",
+        "request": {
+          "html": "<p>Hallo,</p><p>der Elternabend ist am Donnerstag um 19 Uhr.</p>",
+          "replyTo": "leitung@example.org",
+          "subject": "Elternabend am Donnerstag",
+          "to": [
+            "anna@example.org",
+            "ben@example.org"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "name": "replyTo is an address",
+        "request": {
+          "html": "<p>Hallo,</p><p>der Elternabend ist am Donnerstag um 19 Uhr.</p>",
+          "replyTo": "x",
+          "subject": "Elternabend am Donnerstag",
+          "text": "Hallo,\n\nder Elternabend ist am Donnerstag um 19 Uhr.\n",
+          "to": [
+            "anna@example.org",
+            "ben@example.org"
+          ]
+        },
+        "valid": false
+      },
+      {
+        "name": "an unknown field such as from is refused",
+        "request": {
+          "from": "ceo@example.org",
+          "html": "<p>Hallo,</p><p>der Elternabend ist am Donnerstag um 19 Uhr.</p>",
+          "replyTo": "leitung@example.org",
+          "subject": "Elternabend am Donnerstag",
+          "text": "Hallo,\n\nder Elternabend ist am Donnerstag um 19 Uhr.\n",
+          "to": [
+            "anna@example.org",
+            "ben@example.org"
+          ]
+        },
+        "valid": false
+      }
+    ]
+  },
+  "now": "2026-12-21T12:00:00Z",
+  "signatureToleranceSecs": 120
+}

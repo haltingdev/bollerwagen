@@ -1,0 +1,1 @@
+ALTER TABLE `applications` ADD `source` text DEFAULT 'formular' NOT NULL;

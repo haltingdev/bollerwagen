@@ -1,0 +1,12 @@
+# gitleaks: default rules, exceptions only one by one and with a reason
+title = "bollerwagen"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Made-up signing key and mail token of the public test vectors (docs/spec/vectors/product-v2.json)"
+regexes = [
+  '''^3f1c9a5e7b2d4f6081a3c5e7f9b1d3e5a7c9e1f3b5d7f9a1c3e5f7a9b1d3f5e7$''',
+  '''^k2026a\.eyJ2IjoxLCJ0eXAiOiJpbnN0YW5jZSJ9\.c2lnbmF0dXJl$''',
+]
