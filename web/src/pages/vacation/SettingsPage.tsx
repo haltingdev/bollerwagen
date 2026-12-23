@@ -265,7 +265,7 @@ function Closures({ year }: { year: number }) {
 
   return (
     <section className="card">
-      <CardHeader title={`Schließzeiten ${year}`} description="Pflichturlaub für alle Mitarbeiter – wird ohne Antrag vom Konto abgezogen." />
+      <CardHeader title={`Schließzeiten ${year}`} description="Pflichturlaub für alle Mitarbeiter, wird ohne Antrag vom Konto abgezogen." />
       {closures.data?.length ? (
         <ul className="mb-4 divide-y divide-slate-100 text-sm">
           {closures.data.map((c) => (

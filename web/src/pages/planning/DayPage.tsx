@@ -22,7 +22,7 @@ function Day() {
     <>
       <PageHeader
         title="Tagesschlüssel"
-        description="Je Gruppe: Stunden, die den erwarteten Kindern nach dem Schlüssel zustehen, gegen die Dienste im Dienstplan – und Kinder je Fachkraft Stunde für Stunde."
+        description="Je Gruppe: Stunden, die den erwarteten Kindern nach dem Schlüssel zustehen, gegen die Dienste im Dienstplan, dazu Kinder je Fachkraft Stunde für Stunde."
       >
         <label className="flex items-center gap-2 text-sm text-slate-600">
           Tag
@@ -34,9 +34,9 @@ function Day() {
           <Empty>Am {fmtDate(d.date)} ist die Kita geschlossen ({d.closed.name}).</Empty>
         ) : (
           <>
-            {!d.rosterPublished && <div className="notice-warning mb-6 text-sm">Für diesen Tag stehen keine Dienste im Dienstplan – es fehlen die geplanten Stunden.</div>}
+            {!d.rosterPublished && <div className="notice-warning mb-6 px-3 py-2 text-sm">Für diesen Tag stehen keine Dienste im Dienstplan – es fehlen die geplanten Stunden.</div>}
             {d.groups.some((g) => g.short) && (
-              <div className="notice-danger mb-6 text-sm">
+              <div className="notice-danger mb-6 px-3 py-2 text-sm">
                 Unterbesetzt: {d.groups.filter((g) => g.short).map((g) => g.name).join(', ')}. Ausgefallene Dienste stehen bei der Gruppe; ändern lässt sich der Plan unter{' '}
                 <Link to="/dienstplan" className="font-medium underline">Dienstplan</Link>.
               </div>

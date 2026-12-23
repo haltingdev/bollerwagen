@@ -201,9 +201,9 @@ function Guardians({ child, editable }: { child: ChildDetail; editable: boolean 
         )}
       </CardHeader>
       {child.guardians.length === 0 && !adding && <p className="notice-warning px-3 py-3 text-sm">Noch niemand zugeordnet.</p>}
-      <ul className="space-y-3">
+      <ul className="divide-y divide-slate-100">
         {child.guardians.map((g) => (
-          <li key={g.userId} className="rounded-xl border border-slate-100 p-3">
+          <li key={g.userId} className="py-3 first:pt-0 last:pb-0">
             <div className="flex items-start gap-3">
               <Avatar name={g.name} size="sm" />
               <div className="min-w-0 flex-1">

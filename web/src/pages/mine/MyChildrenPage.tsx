@@ -196,7 +196,7 @@ function CareInfo({ k }: { k: OwnChild }) {
 
       {/* Consent refused */}
       {consent && consent.granted === false && !editing && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="rounded-lg bg-slate-50 p-4">
           <p className="text-sm text-slate-600">
             Du hast nicht in die Speicherung von Gesundheitsangaben eingewilligt. Allergien und Hinweise zu {k.firstName} können
             deshalb nicht in der App hinterlegt werden.
@@ -337,7 +337,7 @@ function Consents({ k }: { k: OwnChild }) {
   return (
     <div>
       <h3 className="section-title mb-3">Einverständniserklärungen</h3>
-      <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+      <ul className="divide-y divide-slate-100 border-y border-slate-100">
         {listed.map((c) => (
           <li key={c.kind} className="flex flex-wrap items-center gap-3 px-4 py-3.5">
             <span className="min-w-40 flex-1">

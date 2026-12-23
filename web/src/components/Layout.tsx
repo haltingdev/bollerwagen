@@ -13,7 +13,7 @@ import { forgetRecentSearches, SearchButton } from './Search';
 import { useRoleLabel } from '../lib/roles';
 import { Avatar } from './ui';
 import { TooltipLayer } from './help';
-import { AreaIntro, GettingStartedToggle, RestartTour, WelcomeTour } from './Onboarding';
+import { GettingStartedToggle, RestartTour, WelcomeTour } from './Onboarding';
 import { unsubscribeOnLogout } from '../lib/push';
 import { InstallAppButton } from './PushSetup';
 import { PageTabs } from './PageTabs';
@@ -333,7 +333,6 @@ export function Layout() {
           </Link>
         )}
         <PageTabs />
-        <AreaIntro />
         <Outlet />
       </main>
       <footer className="mx-auto max-w-6xl px-4 pb-8 md:px-8">

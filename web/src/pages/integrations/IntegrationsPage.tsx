@@ -27,7 +27,7 @@ function Integrations() {
       <div className="space-y-4">
         {catalog.data && (
           <section className="card">
-            <CardHeader title={<span className="flex items-center gap-2"><Plug className="size-4 text-slate-500" />Adressen</span>} description="In claude.ai, ChatGPT und anderen KI-Assistenten die MCP-Adresse als Konnektor eintragen – die Person meldet sich an und erlaubt den Zugriff. Für Programme legt jede Person unter „Mein Konto“ Zugangsschlüssel an, mit höchstens ihren eigenen Rechten." />
+            <CardHeader title={<span className="flex items-center gap-2"><Plug className="size-4 text-slate-500" />Adressen</span>} description="In claude.ai, ChatGPT und anderen KI-Assistenten die MCP-Adresse als Konnektor eintragen. Die Person meldet sich an und erlaubt den Zugriff. Für Programme legt jede Person unter „Mein Konto“ Zugangsschlüssel an, mit höchstens ihren eigenen Rechten." />
             <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[10rem_1fr]">
               <dt className="text-slate-500">REST-API</dt>
               <dd><code>{catalog.data.apiUrl}</code> · <a className="underline" href="/api/v1/openapi.json" target="_blank" rel="noreferrer">OpenAPI</a></dd>
@@ -344,7 +344,7 @@ function KitaKeys({ permissions }: { permissions: { key: string; label: string }
     <section className="card">
       <CardHeader
         title={<span className="flex items-center gap-2"><Building2 className="size-4 text-slate-500" />Kita-Schlüssel</span>}
-        description="Für Automatisierungen, die der Kita gehören statt einer Person (z. B. „Krankmeldung → Küche“). Ein Kita-Schlüssel läuft über ein eigenes Dienstkonto: Er übersteht den Wechsel im Vorstand, erscheint im Protokoll als „Integration: …“ und hat genau die gewählten Rechte – nie Nutzer- oder Rechteverwaltung. Er sieht nur Inhalte für alle sowie das, was seine Rechte freigeben."
+        description="Für Automatisierungen, die der Kita gehören statt einer Person (z. B. „Krankmeldung → Küche“). Ein Kita-Schlüssel läuft über ein eigenes Dienstkonto: Er übersteht den Wechsel im Vorstand, erscheint im Protokoll als „Integration: …“ und hat genau die gewählten Rechte, nie Nutzer- oder Rechteverwaltung. Er sieht nur Inhalte für alle sowie das, was seine Rechte freigeben."
       >
         {!open && !fresh && <button className="btn-secondary" onClick={() => setOpen(true)}>Neuer Kita-Schlüssel</button>}
       </CardHeader>

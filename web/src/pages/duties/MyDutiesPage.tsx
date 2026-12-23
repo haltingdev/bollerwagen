@@ -1,5 +1,4 @@
 import { useSearch } from '@tanstack/react-router';
-import { HandHeart } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { DutyOverview } from '../../api';
 import { CardHeader, Empty, ErrorText, Loading, PageHeader, RequirePermission } from '../../components/ui';
@@ -95,9 +94,6 @@ function AccountCard({ f, year }: { f: DutyOverview['families'][number]; year: D
   return (
     <section className="card">
       <div className="flex items-start gap-3">
-        <span className="icon-chip size-10 tone-neutral">
-          <HandHeart className="size-5" />
-        </span>
         <div className="flex-1">
           <h2 className="text-base font-semibold">{f.name}</h2>
           <p className="text-sm text-slate-500">

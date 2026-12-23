@@ -116,7 +116,7 @@ function SickTeam() {
     <>
       <PageHeader
         title="Krankmeldungen"
-        description="Wer krank ist, wo die AU noch fehlt und wie viele Krankheitstage es gab. Gesundheitsdaten – nur für Leitung und Vorstand sichtbar."
+        description="Wer krank ist, wo die AU noch fehlt und wie viele Krankheitstage es gab. Als Gesundheitsdaten nur für Leitung und Vorstand sichtbar."
       />
       {ov.isPending ? (
         <Loading />

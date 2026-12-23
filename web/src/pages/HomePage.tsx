@@ -9,7 +9,7 @@ import { useKitaSettings } from '../lib/kita';
  */
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp, Eye, EyeOff, GripVertical, LayoutGrid, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowLeftRight, ArrowUp, Eye, EyeOff, GripVertical, LayoutGrid, RotateCcw } from 'lucide-react';
 import { createContext, useContext, useState, type DragEvent, type ReactNode } from 'react';
 import { api, call, type CalendarItem } from '../api';
 import { AttentionBanner } from '../components/AttentionBanner';
@@ -73,9 +73,13 @@ export function HomePage() {
   const byId = new Map(widgets.map((w) => [w.id, w]));
 
   const defaults = emptyLayout();
-  defaults.zones.top = ['stats'];
+  // The figures lead for the team. Someone who only has a family sees one figure there, so reporting a
+  // child comes first and the figure moves to the side.
+  const teamFigures = can(user, 'attendance.view', 'vacation.decide', 'vacation.request', 'admissions.manage');
+  const statsOnTop = teamFigures || !byId.has('reports');
+  defaults.zones.top = statsOnTop ? ['stats'] : [];
   // own sick report and who is sick in the team first: what matters most to the team in the morning
-  const cards = widgets.filter((w) => ['sick', 'sick-team', 'onboarding', 'questionnaires', 'announcements', 'tasks', 'duties', 'contact'].includes(w.id)).map((w) => w.id);
+  const cards = widgets.filter((w) => [...(statsOnTop ? [] : ['stats']), 'sick', 'sick-team', 'onboarding', 'questionnaires', 'announcements', 'tasks', 'duties', 'contact'].includes(w.id)).map((w) => w.id);
   // guardians report mostly in the morning, so this comes first in the main column
   const first = byId.has('reports') ? ['reports'] : [];
   if (byId.has('upcoming')) {
@@ -309,21 +313,15 @@ function Placeholder({ title, children }: { title: string; children: ReactNode }
 /** An area of the navigation as a link list */
 function AreaCard({ area }: { area: NavArea }) {
   return (
-    <section className="card min-w-0 p-0">
-      <header className="border-b border-slate-100 px-5 py-4">
-        <h3 className="text-base font-semibold text-slate-900">{area.label}</h3>
-        {area.hint && <p className="mt-0.5 text-sm text-slate-500">{area.hint}</p>}
-      </header>
-      <ul className="p-2">
+    <section className="min-w-0 border-t border-slate-200 pt-4">
+      <h3 className="text-base font-semibold text-slate-900">{area.label}</h3>
+      {area.hint && <p className="mt-0.5 text-sm text-slate-500">{area.hint}</p>}
+      <ul className="-mx-2 mt-2 grid grid-cols-2 gap-x-2">
         {area.items.map((i) => (
-          <li key={i.to}>
-            <Link to={i.to} className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-50">
-              <i.icon className="size-[18px] shrink-0 text-slate-500 group-hover:text-brand-700" />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-slate-900">{i.label}</span>
-                {i.description && <span className="block truncate text-xs text-slate-500">{i.description}</span>}
-              </span>
-              <ArrowRight className="size-4 shrink-0 text-slate-300 transition-colors group-hover:text-brand-700" />
+          <li key={i.to} className="min-w-0">
+            <Link to={i.to} title={i.description} className="group flex min-h-9 items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-white hover:text-brand-700">
+              <i.icon className="size-4 shrink-0 text-slate-500 group-hover:text-brand-700" />
+              <span className="min-w-0 hyphens-auto break-words">{i.label}</span>
             </Link>
           </li>
         ))}

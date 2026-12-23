@@ -126,7 +126,7 @@ function TeamCalendar() {
 
   return (
     <>
-      <PageHeader title="Teamkalender" description="Wer ist wann nicht da – inklusive Schließzeiten und Feiertagen.">
+      <PageHeader title="Teamkalender" description="Wer ist wann nicht da, inklusive Schließzeiten und Feiertagen.">
         {canEdit && !yearView && (
           <button className={edit ? 'btn-primary' : 'btn-secondary'} onClick={toggleEdit} aria-pressed={edit}>
             {edit ? 'Bearbeiten beenden' : 'Bearbeiten'}

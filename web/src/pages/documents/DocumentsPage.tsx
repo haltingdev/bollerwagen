@@ -43,7 +43,7 @@ function Documents() {
 
   return (
     <>
-      <PageHeader title="Dokumente" description="Satzung, Protokolle, Formulare, Konzeption – mit Ordnern, Versionen und Sichtbarkeit je Ordner.">
+      <PageHeader title="Dokumente" description="Satzung, Protokolle, Formulare, Konzeption, mit Ordnern, Versionen und Sichtbarkeit je Ordner.">
         {manage && (
           <button className="btn-secondary" onClick={() => setAdding('folder')}>
             <FolderPlus className="size-4" />
@@ -138,7 +138,19 @@ function Documents() {
             ))}
           </ul>
         ) : (
-          <Empty>{q ? 'Nichts gefunden.' : children.length ? 'Keine Dokumente direkt in diesem Ordner.' : 'Hier liegen noch keine Dokumente.'}</Empty>
+          <Empty
+            hint={!q && !children.length && upload ? 'Lade Satzung, Protokolle oder Formulare hoch, damit alle die aktuelle Fassung finden.' : undefined}
+            action={
+              !q && !children.length && upload ? (
+                <button className="btn-secondary" onClick={() => setAdding('doc')}>
+                  <Upload className="size-4" />
+                  Dokument hochladen
+                </button>
+              ) : undefined
+            }
+          >
+            {q ? 'Nichts gefunden.' : children.length ? 'Keine Dokumente direkt in diesem Ordner.' : 'Hier liegen noch keine Dokumente.'}
+          </Empty>
         )}
         <ErrorText error={folders.error ?? docs.error} />
       </section>

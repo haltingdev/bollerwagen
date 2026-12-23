@@ -148,7 +148,7 @@ export function ImportFlow({ initialKind = 'children', onDone }: { initialKind?:
       ) : (
         <div className="card overflow-x-auto !p-0">
           <table className="min-w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-slate-50 text-left text-xs font-medium text-slate-500">
               <tr>
                 <th className="px-4 py-2 font-medium">Spalte in der Datei</th>
                 <th className="px-4 py-2 font-medium">Beispiel</th>
@@ -251,7 +251,7 @@ function RowTable({ p }: { p: Preview }) {
             <tbody className="divide-y divide-slate-100">
               {shown.map((r) => (
                 <tr key={r.line} className="align-top">
-                  <td className="w-16 px-4 py-2 text-xs text-slate-400 tabular-nums">Z. {r.line}</td>
+                  <td className="w-16 px-4 py-2 text-xs text-slate-500 tabular-nums">Z. {r.line}</td>
                   <td className="px-4 py-2 font-medium text-slate-800">{r.label}</td>
                   <td className="px-4 py-2">
                     <span className={`${STATUS[r.status]!.tone} rounded px-1.5 py-0.5 text-xs font-medium`}>{STATUS[r.status]!.label}</span>
@@ -317,7 +317,7 @@ export function ImportHistory() {
                 <RotateCcw className="size-3.5" /> Rückgängig
               </button>
             ) : (
-              !b.undoneAt && <span className="text-xs text-slate-400">{b.undoBlocker}</span>
+              !b.undoneAt && <span className="text-xs text-slate-500">{b.undoBlocker}</span>
             )}
           </li>
         ))}

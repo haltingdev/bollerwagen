@@ -139,7 +139,7 @@ export function InlineEditor({ page, point, onDone }: { page: WikiPage; point?: 
           <button type="button" className="btn-primary shrink-0" onClick={() => void done()} disabled={!!conflict}>Fertig</button>
         </div>
         <input
-          className="mb-4 w-full rounded-lg border-0 bg-transparent font-display text-2xl font-semibold tracking-tight text-slate-900"
+          className="mb-4 w-full rounded-lg border-0 bg-transparent font-display text-2xl font-semibold text-slate-900"
           aria-label="Titel"
           maxLength={200}
           value={title}

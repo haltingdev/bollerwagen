@@ -33,7 +33,7 @@ function Reviews() {
 
   return (
     <>
-      <PageHeader title="Mitarbeitergespräche" description="Feedback an das Team – auf Wunsch mit Fragebögen an Kolleginnen, Kollegen und Familien. Die Antworten sieht nur der Vorstand.">
+      <PageHeader title="Mitarbeitergespräche" description="Feedback an das Team, auf Wunsch mit Fragebögen an Kolleginnen, Kollegen und Familien. Die Antworten sieht nur der Vorstand.">
         <button className="btn-primary" onClick={() => setMode('neu')}>
           <Plus className="size-4" />
           Neues Gespräch

@@ -3,6 +3,7 @@ import { Download } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { LeaveRequest } from '../api';
 import { can, useUser, type Permission } from '../lib/auth';
+import { useAreaIntro } from './areaIntro';
 import { InfoHint } from './help';
 
 /** Help next to a heading: topic (for screen readers) and short text */
@@ -10,7 +11,8 @@ export type Help = { label: string; text: ReactNode };
 
 /**
  * Page header. No line above the title (the sidebar shows the area); `meta` is shown small below it,
- * e.g. author and time of an announcement.
+ * e.g. author and time of an announcement. At the first visit of an area its intro (areaIntro.ts)
+ * stands in place of the description, so that a page explains itself only once.
  */
 export function PageHeader({
   title,
@@ -26,6 +28,7 @@ export function PageHeader({
   help?: Help;
   children?: ReactNode;
 }) {
+  const intro = useAreaIntro();
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
@@ -34,7 +37,23 @@ export function PageHeader({
           {help && <InfoHint label={help.label} className="ml-1.5 -translate-y-0.5">{help.text}</InfoHint>}
         </h1>
         {meta && <div className="mt-1 text-sm text-slate-500">{meta}</div>}
-        {description && <p className="mt-2 max-w-2xl text-[15px] text-slate-500">{description}</p>}
+        {intro ? (
+          <aside className="mt-2 max-w-2xl" aria-label={`Kurz erklärt: ${intro.title}`}>
+            <p className="text-[15px] leading-relaxed text-slate-600">
+              {intro.text}{' '}
+              {/* a small button that ends the text: on its own line below, it looked detached from it */}
+              <button
+                type="button"
+                className="ml-1 inline-flex h-6 items-center rounded-md border border-slate-200 bg-white px-2 align-middle text-xs font-medium whitespace-nowrap text-slate-700 shadow-sm shadow-slate-900/5 transition hover:border-slate-300 hover:bg-slate-50"
+                onClick={intro.dismiss}
+              >
+                Verstanden
+              </button>
+            </p>
+          </aside>
+        ) : (
+          description && <p className="mt-2 max-w-2xl text-[15px] text-slate-500">{description}</p>
+        )}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>

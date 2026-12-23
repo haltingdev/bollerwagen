@@ -110,7 +110,7 @@ function KitaCalendar() {
 
   return (
     <>
-      <PageHeader title="Kalender" description="Termine, Schließzeiten und Feiertage – je nach Rolle auch Urlaub und eigene Dienste.">
+      <PageHeader title="Kalender" description="Termine, Schließzeiten und Feiertage, je nach Rolle auch Urlaub und eigene Dienste.">
         <button className="btn-secondary" onClick={() => setSubscribing((v) => !v)} aria-expanded={subscribing}>
           <CalendarPlus className="size-4" />
           Abonnieren
@@ -149,7 +149,7 @@ function KitaCalendar() {
               aria-pressed={prefs.view === v}
               className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium sm:px-3 ${prefs.view === v ? 'bg-white shadow-sm' : 'text-slate-500'}`}
             >
-              <Icon className="size-4" />
+              <Icon className="hidden size-4 sm:block" />
               {label}
             </button>
           ))}
