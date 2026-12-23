@@ -26,7 +26,7 @@ function Audit() {
   const log = useQuery({ queryKey: ['audit', type, linkedId], queryFn: () => call(api.audit.$get({ query })) });
   return (
     <>
-      <PageHeader title="Protokoll" description="Wer hat wann was geändert – Termine, Urlaubsentscheidungen, Rollen und Einstellungen.">
+      <PageHeader title="Protokoll" description="Wer hat wann was geändert: Termine, Urlaubsentscheidungen, Rollen und Einstellungen.">
         <select className="input w-auto" value={type} onChange={(e) => setType(e.target.value)} aria-label="Bereich">
           <option value="">Alle Bereiche</option>
           {Object.entries(TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}

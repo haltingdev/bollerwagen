@@ -20,7 +20,7 @@ export function ExportPage() {
     <RequirePermission perm="data.export">
       <PageHeader
         title="Daten exportieren"
-        description="Alle Daten eurer Kita in einem ZIP: jede Liste als Tabelle (CSV für Excel und JSON), dazu alle Dokumente, Anhänge, Wiki-Seiten und das Logo – auch aus ausgeschalteten Bereichen. Das geht jederzeit, auch nach Ende des Abos bis zur Löschung."
+        description="Alle Daten eurer Kita in einem ZIP: jede Liste als Tabelle (CSV für Excel und JSON), dazu alle Dokumente, Anhänge, Wiki-Seiten und das Logo, auch aus ausgeschalteten Bereichen. Das geht jederzeit, auch nach Ende des Abos bis zur Löschung."
       />
       <ExportContent />
     </RequirePermission>

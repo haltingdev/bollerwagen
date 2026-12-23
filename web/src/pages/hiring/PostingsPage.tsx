@@ -22,7 +22,7 @@ function Postings() {
   const publicUrl = `${window.location.origin}/stellen`;
   return (
     <>
-      <PageHeader title="Stellen" description="Ausschreibungen erscheinen nach dem Veröffentlichen öffentlich unter /stellen – zum Verlinken auf der Website, in Jobbörsen oder auf Aushängen.">
+      <PageHeader title="Stellen" description="Ausschreibungen erscheinen nach dem Veröffentlichen öffentlich unter /stellen, zum Verlinken auf der Website, in Jobbörsen oder auf Aushängen.">
         <button className="btn-primary" onClick={() => setEditing('new')}><Plus className="size-4" />Stelle anlegen</button>
         <button className="btn-secondary" onClick={() => void navigator.clipboard?.writeText(publicUrl)} title={publicUrl}><Copy className="size-4" />Link kopieren</button>
         <a className="btn-ghost" href="/stellen" target="_blank" rel="noreferrer"><ExternalLink className="size-4" />Ansehen</a>

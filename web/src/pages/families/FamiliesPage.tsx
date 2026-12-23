@@ -417,9 +417,6 @@ function FamilyCard({ f, manage, linked }: { f: Family; manage: boolean; linked:
   return (
     <section ref={ref} className={`card ${f.active ? '' : 'opacity-70'} ${linked ? 'border-brand-400 ring-2 ring-brand-100' : ''}`}>
       <div className="mb-3 flex items-start gap-3">
-        <span className="icon-chip size-10 tone-neutral">
-          <Home className="size-5" />
-        </span>
         <div className="flex-1">
           <h2 className="text-base font-semibold">{f.name}</h2>
           {!f.active && <p className="text-xs text-slate-500">ehemalig – kein Kind mehr in Betreuung</p>}

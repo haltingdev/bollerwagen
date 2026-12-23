@@ -56,7 +56,7 @@ function OnboardingOverview() {
     <>
       <PageHeader
         title="Einarbeitung"
-        description="Checklisten für neue Teammitglieder – von Führungszeugnis und Masernschutz bis zum Gespräch vor Ende der Probezeit. Startet beim Übernehmen aus einer Bewerbung oder von Hand auf der Seite der Person."
+        description="Checklisten für neue Teammitglieder, von Führungszeugnis und Masernschutz bis zum Gespräch vor Ende der Probezeit. Startet beim Übernehmen aus einer Bewerbung oder von Hand auf der Seite der Person."
       >
         <Link to="/einstellungen/personalgewinnung" className="btn-ghost">
           Vorlage bearbeiten

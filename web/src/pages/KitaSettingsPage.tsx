@@ -519,7 +519,7 @@ function HelloPageCard({ initial, saving, onSave }: { initial: HelloPage; saving
     <section className="card mt-4">
       <CardHeader
         title="Öffentliche Seite"
-        description="Eine kleine Visitenkarte der Kita ohne Login – zum Weitergeben auf Flyern, im Google-Eintrag oder ans Jugendamt. Sie zeigt nur, was du hier freigibst; nie Bankverbindung, Personen oder Kinder."
+        description="Eine kleine Visitenkarte der Kita ohne Login, zum Weitergeben auf Flyern, im Google-Eintrag oder ans Jugendamt. Sie zeigt nur, was du hier freigibst; nie Bankverbindung, Personen oder Kinder."
       />
       <form
         onSubmit={(e) => {

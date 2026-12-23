@@ -12,19 +12,20 @@ export function Shell({ children, title = 'Anmelden', hint = <ApplyHint /> }: { 
   const kitaName = useKitaName();
   const logo = useKitaLogo();
   return (
-    <div className="relative flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="card relative space-y-5 p-8">
-          <div className="text-center">
-            <img src={logo ?? '/logo.svg'} alt="" className="mx-auto size-16 object-contain" />
-            <h1 className="mt-4 text-2xl font-semibold">{title}</h1>
-            <p className="mt-1 text-sm text-slate-500">{kitaName}</p>
+    <div className="min-h-screen px-4 py-10 sm:py-24">
+      <div className="mx-auto w-full max-w-sm">
+        {/* the same header as the public pages (PublicShell): the kita first, then what the page is */}
+        <header className="mb-6 flex items-center gap-3">
+          <img src={logo ?? '/logo.svg'} alt="" className="size-12 rounded-xl object-contain" />
+          <div className="min-w-0">
+            <div className="text-sm font-medium text-slate-500">{kitaName}</div>
+            <h1 className="text-2xl font-semibold">{title}</h1>
           </div>
-          {children}
-        </div>
-        <SourceLink className="mt-4 text-center" />
+        </header>
+        <div className="card space-y-5 p-6">{children}</div>
+        {hint}
+        <SourceLink className="mt-8" />
       </div>
-      {hint}
     </div>
   );
 }
@@ -36,7 +37,7 @@ function ApplyHint() {
   const hello = kita.data?.hello;
   if (!form.data?.open && !hello) return null;
   return (
-    <div className="absolute inset-x-0 bottom-6 flex flex-wrap px-4 justify-center gap-x-5 gap-y-1 text-center text-sm text-slate-500">
+    <div className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-500">
       {form.data?.open && (
         <a href="/bewerbung" className="hover:text-brand-700">
           Ihr sucht einen Platz? <span className="font-medium text-brand-700">Jetzt bewerben →</span>

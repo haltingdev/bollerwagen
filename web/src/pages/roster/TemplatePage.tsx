@@ -126,7 +126,7 @@ function TemplateGrid({
                         ))
                       ) : (
                         <>
-                          <span className="text-xs text-slate-300 group-hover:hidden">frei</span>
+                          <span className="text-xs text-slate-500 group-hover:hidden">frei</span>
                           <span className="hidden items-center gap-0.5 text-xs font-medium text-brand-700 group-hover:inline-flex">
                             <Plus className="size-3" />
                             Dienst

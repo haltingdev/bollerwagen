@@ -40,10 +40,10 @@ function RuleView() {
     <>
       <PageHeader
         title="Regel & Team"
-        description="Woraus sich der Personalbedarf errechnet: Kinder je Vollzeitstelle nach Alter und Betreuungsumfang, Zuschläge und Leitung – mit Quelle. Jeder Wert lässt sich für die Kita anpassen."
+        description="Woraus sich der Personalbedarf errechnet: Kinder je Vollzeitstelle nach Alter und Betreuungsumfang, Zuschläge und Leitung, jeweils mit Quelle. Jeder Wert lässt sich für die Kita anpassen."
       />
       {!info.federalState && (
-        <div className="notice-warning mb-6 text-sm">
+        <div className="notice-warning mb-6 px-3 py-2 text-sm">
           Kein Bundesland eingestellt – dann gibt es keine Vorlage. <Link to="/urlaub/verwaltung" className="font-medium underline">Bundesland festlegen</Link>
         </div>
       )}
@@ -63,7 +63,7 @@ function RuleView() {
           )}
         </div>
         {info.problems.length > 0 && (
-          <ul className="notice-warning mb-4 list-inside list-disc text-sm">
+          <ul className="notice-warning mb-4 list-inside list-disc px-3 py-2 text-sm">
             {info.problems.map((p) => <li key={p}>{p}</li>)}
           </ul>
         )}

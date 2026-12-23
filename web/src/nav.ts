@@ -100,7 +100,7 @@ export const NAV: NavArea[] = [
       { to: '/urlaub/kalender', label: 'Teamkalender', tabOf: '/kalender', perm: 'vacation.calendar', icon: CalendarDays, description: 'Wer ist wann nicht da', keywords: ['abwesenheit', 'wer fehlt', 'team'] },
       { to: '/mitteilungen', label: 'Mitteilungen', perm: 'announcements.view', icon: Newspaper, description: 'Ankündigungen und Umfragen', keywords: ['ankündigung', 'umfrage', 'abstimmung', 'news', 'info', 'rundschreiben'] },
       { to: '/meine-kinder', label: 'Meine Kinder', perm: 'children.own', icon: Smile, description: 'Gruppe, Kontaktpersonen, Einverständniserklärungen', keywords: ['kind', 'einverständnis', 'abholung', 'kontakt', 'abholberechtigte'] },
-      { to: '/aufgaben', label: 'Aufgaben', perm: 'tasks.create', icon: SquareCheckBig, description: 'Board mit allem, was ansteht – mithelfen', keywords: ['todo', 'reparatur', 'anschaffung', 'helfen', 'board'] },
+      { to: '/aufgaben', label: 'Aufgaben', perm: 'tasks.create', icon: SquareCheckBig, description: 'Board mit allem, was ansteht, zum Mithelfen', keywords: ['todo', 'reparatur', 'anschaffung', 'helfen', 'board'] },
       { to: '/dokumente', label: 'Dokumente', perm: 'documents.view', icon: FolderOpen, description: 'Satzung, Protokolle, Formulare', keywords: ['dateien', 'satzung', 'protokoll', 'formular', 'ordner', 'download'] },
       { to: '/wiki', label: 'Wiki', perm: 'wiki.view', icon: BookOpen, description: 'Abläufe, Checklisten, Einarbeitung', keywords: ['wissen', 'anleitung', 'ablauf', 'checkliste', 'einarbeitung', 'übergabe', 'handbuch'] },
       { to: '/anwesenheit', label: 'Anwesenheit', perm: 'attendance.view', icon: ClipboardCheck, description: 'Tagesliste zum Abhaken', keywords: ['tagesliste', 'abhaken', 'wer ist da', 'krank', 'fehlt'] },
@@ -127,7 +127,7 @@ export const NAV: NavArea[] = [
   {
     label: 'Organisation',
     icon: Briefcase,
-    hint: 'Entscheiden und organisieren – für Vorstand, Leitung und Dienstkoordination je nach Rechten',
+    hint: 'Entscheiden und organisieren, für Vorstand, Leitung und Dienstkoordination je nach Rechten',
     items: [
       { to: '/urlaub/antraege', label: 'Abwesenheiten', tab: 'Urlaubsanträge', perm: 'vacation.decide', icon: Inbox, description: 'Urlaubsanträge entscheiden, Krankmeldungen des Teams', keywords: ['genehmigen', 'ablehnen', 'urlaubsantrag', 'urlaubsanträge', 'abwesenheit'] },
       { to: '/urlaub/krankmeldungen', label: 'Krankmeldungen', tabOf: '/urlaub/antraege', perm: ['vacation.viewAll', 'roster.edit'], icon: Thermometer, description: 'Wer ist krank, fehlende AU, Krankheitstage', keywords: ['krank', 'krankmeldung', 'au', 'arbeitsunfähig', 'kind krank', 'fehlzeiten'] },
@@ -203,7 +203,7 @@ export const SETTINGS: SettingsArea[] = [
     crumb: true,
     items: [
       { to: '/einstellungen/import', label: 'Import', perm: 'import.run', icon: FileSpreadsheet, description: 'Kinderliste, Team und Mitglieder aus CSV oder Excel übernehmen', keywords: ['import', 'excel', 'csv', 'liste', 'übernehmen', 'kinderliste', 'tabelle', 'hochladen'] },
-      { to: '/einstellungen/export', label: 'Daten exportieren', perm: 'data.export', icon: Archive, description: 'Alle Daten und Dateien als ZIP – für eure Unterlagen oder einen Umzug', keywords: ['export', 'exportieren', 'herunterladen', 'zip', 'download', 'kündigung', 'dsgvo', 'datenübertragbarkeit', 'csv', 'excel', 'umzug'] },
+      { to: '/einstellungen/export', label: 'Daten exportieren', perm: 'data.export', icon: Archive, description: 'Alle Daten und Dateien als ZIP, für eure Unterlagen oder einen Umzug', keywords: ['export', 'exportieren', 'herunterladen', 'zip', 'download', 'kündigung', 'dsgvo', 'datenübertragbarkeit', 'csv', 'excel', 'umzug'] },
       { to: '/einstellungen/datensicherung', label: 'Datensicherung', perm: 'settings.manage', icon: DatabaseBackup, description: 'Stand der Sicherung, vorhandene Sicherungen, von Hand sichern', keywords: ['backup', 'sicherung', 'wiederherstellung'] },
       { to: '/einstellungen/schnittstellen', label: 'Schnittstellen', perm: 'settings.manage', icon: Plug, description: 'Webhooks, API und KI-Assistenten (MCP)', keywords: ['api', 'webhook', 'mcp', 'ki', 'claude', 'chatgpt', 'automatisierung', 'n8n', 'zapier', 'schnittstelle', 'integration'] },
       { to: '/protokoll', label: 'Protokoll', perm: 'audit.view', icon: History, description: 'Wer hat wann was geändert', keywords: ['audit', 'änderungen', 'verlauf', 'log'] },

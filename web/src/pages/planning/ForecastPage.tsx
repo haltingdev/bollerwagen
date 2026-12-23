@@ -42,7 +42,7 @@ function ForecastView() {
         </DownloadLink>
       </PageHeader>
       {rule.data && rule.data.problems.length > 0 && (
-        <div className="notice-warning mb-6 text-sm">
+        <div className="notice-warning mb-6 px-3 py-2 text-sm">
           Die Regel für den Personalbedarf ist unvollständig ({rule.data.problems.length} Werte fehlen).{' '}
           <Link to="/planung/regel" className="font-medium underline">Regel ergänzen</Link>
         </div>
@@ -221,7 +221,7 @@ function MonthDetail({ date, view }: { date: string; view: View }) {
         </div>
       </div>
       {problemsShown && (
-        <div className="notice-warning mb-4 text-sm">
+        <div className="notice-warning mb-4 px-3 py-2 text-sm">
           Fehlende Angaben zählen nicht im Bedarf mit:
           {s.problems.noBirthDate > 0 && ` ${s.problems.noBirthDate} ohne Geburtsdatum,`}
           {s.problems.noScope > 0 && ` ${s.problems.noScope} ohne Betreuungsumfang,`}
@@ -300,7 +300,7 @@ function ChildTable({ x, canEdit, band, surchargeLabel }: { x: Detail; canEdit: 
                         <Pill key={fl.key} className="tone-brand">{fl.label}</Pill>
                       );
                     })}
-                    {!editable && c.flags.length === 0 && <span className="text-xs text-slate-400">–</span>}
+                    {!editable && c.flags.length === 0 && <span className="text-xs text-slate-500">–</span>}
                   </div>
                 </td>
               </tr>

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { AlertTriangle, BellOff, BellRing, CalendarHeart, Check, ChevronLeft, ChevronRight, Eye, EyeOff, Pencil, RotateCcw, Sparkles } from 'lucide-react';
+import { AlertTriangle, BellOff, BellRing, CalendarHeart, Check, ChevronLeft, ChevronRight, Eye, EyeOff, Pencil, RotateCcw, CalendarPlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { Group, RosterAbsence, RosterShift, RosterWeek } from '../../api';
 import { Avatar, Empty, ErrorText, Loading, PageHeader, RequirePermission } from '../../components/ui';
@@ -146,7 +146,7 @@ function StatusBar({ data, actions }: { data: RosterWeek; actions: ReturnType<ty
         <div className="flex flex-wrap gap-2">
           {data.status === 'vorlage' && (
             <button className="btn-primary" disabled={busy} onClick={() => actions.create.mutate()}>
-              <Sparkles className="size-4" />
+              <CalendarPlus className="size-4" />
               Woche aus Vorlage anlegen
             </button>
           )}
@@ -697,7 +697,7 @@ function DayEditor({
           <strong className="text-slate-800">{title}</strong> – lege die Woche zuerst aus der Vorlage an, dann kannst du einzelne Tage anpassen.
         </span>
         <button className="btn-primary" disabled={actions.create.isPending} onClick={() => actions.create.mutate()}>
-          <Sparkles className="size-4" />
+          <CalendarPlus className="size-4" />
           Woche anlegen
         </button>
         <button className="btn-secondary" onClick={onClose}>Schließen</button>

@@ -22,7 +22,7 @@ function MyReports() {
     <>
       <PageHeader
         title="Meldungen"
-        description="Melde Abwesenheit (z. B. Krankheit oder Urlaub), späteres Kommen oder eine andere Abholung – das Team sieht es sofort in der Anwesenheitsliste."
+        description="Melde Abwesenheit (z. B. Krankheit oder Urlaub), späteres Kommen oder eine andere Abholung. Das Team sieht es sofort in der Anwesenheitsliste."
       />
       {kids.isPending ? (
         <Loading />
@@ -102,11 +102,11 @@ function ChildCard({ k }: { k: MyChild }) {
                   <li key={r.id} className="flex flex-wrap items-center gap-2">
                     <ReportChip r={r} withDates />
                     <span className="text-xs text-slate-500">{r.acknowledgedAt ? 'vom Team gesehen' : 'noch nicht gesehen'}</span>
-                    <span className="ml-auto flex gap-3">
-                      <button className="text-xs font-medium text-brand-700 hover:underline" onClick={() => (setReporting(false), setLate(null), setEditing(r.id))}>
+                    <span className="ml-auto flex gap-2">
+                      <button className="inline-flex h-8 items-center rounded px-1.5 text-xs font-medium text-brand-700 hover:underline" onClick={() => (setReporting(false), setLate(null), setEditing(r.id))}>
                         Bearbeiten
                       </button>
-                      <button className="link-danger text-xs" disabled={cancel.isPending} onClick={() => confirm('Meldung zurückziehen?') && cancel.mutate(r.id)}>
+                      <button className="link-danger h-8 px-1.5 text-xs" disabled={cancel.isPending} onClick={() => confirm('Meldung zurückziehen?') && cancel.mutate(r.id)}>
                         Zurückziehen
                       </button>
                     </span>

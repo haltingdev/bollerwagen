@@ -15,10 +15,10 @@ export function PageTabs() {
   if (tabs.length === 0) return null;
   // One shared switch (segments in a pill): filled = active page.
   // Larger and in the main colour, so that it stands out from grey switches within a page.
-  // Mobile: full width, equal segments without icons, long words wrap; no sideways scrolling.
+  // Left-aligned like the title below it. Mobile: full width, equal segments without icons, long words wrap; no sideways scrolling.
   return (
     <nav aria-label="Seiten in diesem Bereich" className="-mt-2 mb-6">
-      <div className="grid w-full auto-cols-fr grid-flow-col gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm sm:mx-auto sm:flex sm:w-max sm:rounded-full">
+      <div className="grid w-full auto-cols-fr grid-flow-col gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm sm:flex sm:w-max sm:rounded-full">
         {tabs.map((t) => {
           const on = t.to === path;
           return (

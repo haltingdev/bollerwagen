@@ -224,11 +224,11 @@ function QuickReport({ kids }: { kids: MyChild[] }) {
                 <ReportChip r={r} withDates={r.startDate !== today || r.endDate !== today} />
                 {r.startDate === today && r.endDate === today && <span className="text-xs text-slate-500">heute</span>}
                 <span className="text-xs text-slate-500">· {r.acknowledgedAt ? 'vom Team gesehen' : 'noch nicht gesehen'}</span>
-                <span className="ml-auto flex gap-3">
-                  <button className="text-xs font-medium text-brand-700 hover:underline" onClick={() => (setForm(null), setReason(null), setDone(null), setEditing({ r, k }))}>
+                <span className="ml-auto flex gap-2">
+                  <button className="inline-flex h-8 items-center rounded px-1.5 text-xs font-medium text-brand-700 hover:underline" onClick={() => (setForm(null), setReason(null), setDone(null), setEditing({ r, k }))}>
                     Bearbeiten
                   </button>
-                  <button className="link-danger text-xs" disabled={cancel.isPending} onClick={() => confirm('Meldung zurückziehen?') && cancel.mutate(r.id)}>
+                  <button className="link-danger h-8 px-1.5 text-xs" disabled={cancel.isPending} onClick={() => confirm('Meldung zurückziehen?') && cancel.mutate(r.id)}>
                     Zurückziehen
                   </button>
                 </span>
