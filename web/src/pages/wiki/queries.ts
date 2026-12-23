@@ -10,6 +10,7 @@ const fetchPage = (id: number) => call(api.wiki[':id'].$get({ param: { id: Strin
 
 export const useWikiTree = () => useQuery({ queryKey: ['wiki', 'tree'], queryFn: fetchTree });
 /** `poll`: reload regularly (reading view, shows who is editing right now) */
+export const fetchWikiPage = fetchPage;
 export const useWikiPage = (id: number | null, poll = false) =>
   useQuery({ queryKey: ['wiki', 'page', id], queryFn: () => fetchPage(id!), enabled: id !== null, refetchInterval: poll ? 30_000 : false });
 export const useWikiRevisions = (id: number) =>
@@ -35,10 +36,20 @@ export function useWikiActions() {
       onSuccess: done,
     }),
     settings: useMutation({
-      mutationFn: ({ id, ...json }: { id: number; parentId?: number | null; audience?: AudienceRule[]; editAudience?: AudienceRule[] }) => call(api.wiki[':id'].settings.$patch({ param: p(id), json })),
+      mutationFn: ({ id, ...json }: { id: number; parentId?: number | null; audience?: AudienceRule[]; editAudience?: AudienceRule[]; isTemplate?: boolean }) => call(api.wiki[':id'].settings.$patch({ param: p(id), json })),
       onSuccess: done,
     }),
     remove: useMutation({ mutationFn: (id: number) => call(api.wiki[':id'].$delete({ param: p(id) })), onSuccess: done }),
+    untrash: useMutation({ mutationFn: (id: number) => call(api.wiki.trash[':id'].restore.$post({ param: p(id) })), onSuccess: done }),
+    purge: useMutation({ mutationFn: (id: number) => call(api.wiki.trash[':id'].$delete({ param: p(id) })), onSuccess: done }),
+    /** only the title, from the tree: the text stays as the server has it */
+    rename: useMutation({
+      mutationFn: async ({ id, title }: { id: number; title: string }) => {
+        const { body, version } = await fetchPage(id);
+        return call(api.wiki[':id'].$put({ param: p(id), json: { title, body, baseVersion: version, summary: 'Umbenannt' } }));
+      },
+      onSuccess: done,
+    }),
     restore: useMutation({
       mutationFn: ({ id, ...json }: { id: number; version: number; baseVersion: number }) => call(api.wiki[':id'].restore.$post({ param: p(id), json })),
       onSuccess: done,

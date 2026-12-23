@@ -40,7 +40,7 @@ The core is always on: people, roles, kita profile, groups, children and familie
 | Family duties (`elterndienste`) | Types, slots, series, swaps, hour account per family | `duties`, `duty_routes` |
 | Tasks (`aufgaben`) | Board, projects, purchases with approval | `tasks` |
 | Documents (`dokumente`) | Folders, versions, documents about children and people | `documents` |
-| Wiki (`wiki`) | Page tree, versions, images | `wiki` |
+| Wiki (`wiki`) | Page tree, versions, images, templates, trash | `wiki` |
 | Announcements (`mitteilungen`) | Announcements, confirmation of reading, polls | `announcements` |
 | Admissions (`akquise`) | Public form, waiting list, appointments, free places | `admissions`, `admissions_public`, `admissions_routes`, `applicants` |
 | Planning (`planung`) | Occupancy, staff needed, scenarios, ratio of the day | `planning`, `planning_routes`, `staffing` |
@@ -176,6 +176,7 @@ Daily jobs delete what is no longer needed. The kita sets the periods; these are
 | Job applications | 6 months, with consent for later openings 24 |
 | Answers in staff reviews | 36 months after the review is closed; the feedback stays |
 | Documents about children and people | per document type, counted from leaving or from the upload |
+| Wiki pages in the trash | 30 days, fixed |
 
 ## Planning: occupancy and staff
 

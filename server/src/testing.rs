@@ -119,6 +119,7 @@ pub async fn reset(State(state): State<AppState>, body: Bytes) -> Result<Json<Va
     old.close().await;
     state.search.reset().await;
     state.wiki_editors.clear();
+    state.wiki_unsettled.clear();
     state.admissions.clear();
     state.job_applications.clear();
     state.oauth_registrations.clear();
@@ -260,6 +261,12 @@ pub async fn job(State(state): State<AppState>, Path(key): Path<String>, body: B
         "vacation.sick_retention" => json!(crate::work_time::apply_sick_retention(&db, date).await?),
         "vacation.state_holidays" => crate::vacation::sync_upcoming_state_holidays(&db).await.map(|()| Value::Null)?,
         "vacation.time_log_reminders" => crate::work_time::send_time_log_reminders(&state, &db).await.map(|()| Value::Null)?,
+        "wiki.empty_trash" => json!(crate::wiki::empty_trash(&db, date).await?),
+        // as if five minutes had passed
+        "wiki.settled" => {
+            crate::wiki::notify_settled(&state, &db, std::time::Duration::ZERO).await?;
+            Value::Null
+        }
         _ => return Err(ApiError::new(404, format!("Unknown test job: {key}"))),
     };
     Ok(Json(json!({ "result": result })).into_response())

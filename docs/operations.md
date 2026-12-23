@@ -145,11 +145,11 @@ They run in the server. If two processes share a database for a moment during an
 
 | Interval | Jobs |
 |---|---|
-| 1 minute | send mail and webhooks, update the search index, extract text from files, re-encrypt files after a change of the SSE-C key, heartbeat |
+| 1 minute | send mail and webhooks, tell watchers about wiki pages nobody is writing on any more, update the search index, extract text from files, re-encrypt files after a change of the SSE-C key, heartbeat |
 | 15 minutes | reminders for events, polls, duties and tasks, weekly overview of open duties, staff ratio of the day, check whether a backup is due |
 | 1 hour | reminders for missing working time |
 | 6 hours | delete files nothing uses, expired OAuth data, sessions and sign-in links that ran out |
-| 1 day | [retention periods](architecture.md#retention), holidays of the coming year, continue duty series, clean up mail and webhooks, rebuild the search index |
+| 1 day | [retention periods](architecture.md#retention), empty the trash of the wiki, holidays of the coming year, continue duty series, clean up mail and webhooks, rebuild the search index |
 
 Mails are tried 8 times, with pauses of 1, 2, 4 … 64 minutes, so for about two hours. The body is deleted once a mail has been sent.
 

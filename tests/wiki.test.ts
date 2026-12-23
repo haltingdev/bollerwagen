@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { PW, setup } from './helpers.js';
 
@@ -192,5 +193,128 @@ describe('Wiki', () => {
     expect((await (await t.anna.get('/wiki/media')).json())).toEqual([]);
     // without a page only for the person who uploaded it, until the cleanup removes the file
     expect((await t.vorstand.get(`/files/${img.id}`)).status).toBe(404);
+  });
+
+  it('automatic saves: one version per ten minutes and person, watchers hear once it has settled', async () => {
+    const t = await kita();
+    const p = await (await t.vorstand.post('/wiki', { title: 'Essensplan', body: 'Mo' })).json();
+    let version = 1;
+    const save = async (c: any, body: string, extra: object = { autosave: true }) => {
+      const res = await c.put(`/wiki/${p.id}`, { title: 'Essensplan', body, baseVersion: version, ...extra });
+      expect(res.status).toBe(200);
+      version = (await res.json()).version;
+    };
+    const versions = async () => (await (await t.anna.get(`/wiki/${p.id}/revisions`)).json()).map((r: any) => [r.version, r.authorName]);
+    const notes = async (c: any) => (await (await c.get('/notifications')).json()).items.filter((n: any) => n.kind === 'wiki.changed');
+
+    await save(t.anna, 'Mo, Di');
+    await save(t.anna, 'Mo, Di, Mi');
+    // one version, but the number went up: an editor based on 2 is out of date
+    expect(await versions()).toEqual([[3, 'anna'], [1, 'vorstand']]);
+    expect((await t.vorstand.put(`/wiki/${p.id}`, { title: 'Essensplan', body: 'x', baseVersion: 2, autosave: true })).status).toBe(409);
+    expect((await (await t.anna.get(`/wiki/${p.id}/revisions/1`)).json()).body).toBe('Mo');
+
+    // somebody else, a version with a note, and one older than ten minutes stay
+    await save(t.mia, 'Mo, Di, Mi, Do');
+    await save(t.mia, 'Woche', { summary: 'Ganze Woche' });
+    await save(t.mia, 'Woche 1');
+    await t.db.run(sql`UPDATE wiki_revisions SET created_at = datetime('now', '-11 minutes')`);
+    await save(t.mia, 'Woche 2');
+    expect(await versions()).toEqual([[7, 'mia'], [6, 'mia'], [5, 'mia'], [4, 'mia'], [3, 'anna'], [1, 'vorstand']]);
+
+    // the save with a note was told at once; then nobody again within half an hour
+    expect(await notes(t.vorstand)).toHaveLength(1);
+    await t.runJob('wiki.settled');
+    expect(await notes(t.vorstand)).toHaveLength(1);
+    const q = await (await t.vorstand.post('/wiki', { title: 'Putzplan' })).json();
+    await t.anna.put(`/wiki/${q.id}`, { title: 'Putzplan', body: 'Küche', baseVersion: 1, autosave: true });
+    const about = async () => (await notes(t.vorstand)).filter((n: any) => n.link === `/wiki/${q.id}`);
+    expect(await about()).toEqual([]);
+    await t.runJob('wiki.settled');
+    expect(await about()).toEqual([expect.objectContaining({ title: 'anna hat „Putzplan“ geändert' })]);
+    await t.runJob('wiki.settled');
+    expect(await about()).toHaveLength(1);
+  });
+
+  it('trash: gone for everyone, back to its place, for good after 30 days', async () => {
+    const t = await kita();
+    const staff = [{ kind: 'rolle', roleKey: 'mitarbeiter' }];
+    const team = await (await t.vorstand.post('/wiki', { title: 'Team', audience: staff })).json();
+    const page = await (await t.vorstand.post('/wiki', { parentId: team.id, title: 'Schlüsselliste', body: 'Tresor' })).json();
+    await t.anna.post(`/subjects/${page.subjectId}/comments`, { body: 'stimmt' });
+    expect((await t.anna.del(`/wiki/${page.id}`)).status).toBe(403);
+    expect((await t.vorstand.del(`/wiki/${page.id}`)).status).toBe(204);
+
+    for (const c of [t.anna, t.vorstand]) {
+      expect((await c.get(`/wiki/${page.id}`)).status).toBe(404);
+      expect((await c.get(`/wiki/${page.id}/revisions`)).status).toBe(404);
+      expect((await c.get(`/subjects/${page.subjectId}/comments`)).status).toBe(404);
+      expect((await (await c.get('/search?q=tresor')).json()).some((g: any) => g.kind === 'wiki')).toBe(false);
+    }
+    expect((await t.anna.get('/wiki/trash')).status).toBe(403);
+    const trash = async () => (await t.vorstand.get('/wiki/trash')).json();
+    expect(await trash()).toEqual([expect.objectContaining({ id: page.id, title: 'Schlüsselliste', parentTitle: 'Team', deletedByName: 'vorstand' })]);
+
+    // at another place the page would lose who may read it, so the page above has to come first
+    await t.vorstand.del(`/wiki/${team.id}`);
+    expect((await t.vorstand.post(`/wiki/trash/${page.id}/restore`)).status).toBe(409);
+    expect((await t.vorstand.del(`/wiki/trash/${team.id}`)).status).toBe(409);
+    expect((await t.vorstand.post(`/wiki/trash/${team.id}/restore`)).status).toBe(200);
+    expect(await (await t.vorstand.post(`/wiki/trash/${page.id}/restore`)).json()).toMatchObject({ parentId: team.id, body: 'Tresor', effectiveAudience: staff });
+    expect((await t.eb.get(`/wiki/${page.id}`)).status).toBe(404);
+    expect((await (await t.anna.get(`/subjects/${page.subjectId}/comments`)).json()).comments).toHaveLength(1);
+
+    // only what is in the trash can be deleted for good
+    expect((await t.vorstand.del(`/wiki/trash/${page.id}`)).status).toBe(404);
+    await t.vorstand.del(`/wiki/${page.id}`);
+    expect((await t.vorstand.del(`/wiki/trash/${page.id}`)).status).toBe(204);
+
+    const old = await (await t.vorstand.post('/wiki', { parentId: team.id, title: 'Alt' })).json();
+    await t.vorstand.del(`/wiki/${old.id}`);
+    await t.vorstand.del(`/wiki/${team.id}`);
+    const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    await t.runJob('wiki.empty_trash', { date: inDays(29) });
+    expect(await trash()).toHaveLength(2);
+    await t.runJob('wiki.empty_trash', { date: inDays(32) });
+    expect(await trash()).toEqual([]);
+  });
+
+  it('a hidden page stays hidden in the trash', async () => {
+    const t = await kita();
+    const mine = await (await t.vorstand.post('/wiki', { title: 'Nur ich', audience: [{ kind: 'person', userId: t.users.vorstand.id }] })).json();
+    await t.vorstand.del(`/wiki/${mine.id}`);
+    expect(await (await t.vorstand.get('/wiki/trash')).json()).toHaveLength(1);
+    await t.createUser({ email: 'zwei@test.local', name: 'zwei', password: PW, roles: ['vorstand'] });
+    const other = await t.as('zwei@test.local');
+    expect(await (await other.get('/wiki/trash')).json()).toEqual([]);
+    expect((await other.post(`/wiki/trash/${mine.id}/restore`)).status).toBe(404);
+    expect((await other.del(`/wiki/trash/${mine.id}`)).status).toBe(404);
+  });
+
+  it('templates and what the tree offers', async () => {
+    const t = await kita();
+    const p = await (await t.vorstand.post('/wiki', { title: 'Checkliste Ausflug' })).json();
+    expect((await t.anna.patch(`/wiki/${p.id}/settings`, { isTemplate: true })).status).toBe(403);
+    expect(await (await t.vorstand.patch(`/wiki/${p.id}/settings`, { isTemplate: true })).json()).toMatchObject({ isTemplate: true });
+    expect(await (await t.vorstand.patch(`/wiki/${p.id}/settings`, { sortOrder: 1 })).json()).toMatchObject({ isTemplate: true });
+    const row = async (c: any) => (await (await c.get('/wiki')).json()).pages[0];
+    expect(await row(t.anna)).toMatchObject({ isTemplate: true, canEdit: true });
+    expect(await row(t.eb)).toMatchObject({ isTemplate: true, canEdit: false });
+  });
+
+  it('links by number: titles only for those who may see the record, backlinks survive a new title', async () => {
+    const t = await kita();
+    const event = await (await t.vorstand.post('/events', { title: 'Vorstandssitzung', startDate: '2027-03-10', endDate: '2027-03-10', allDay: true, audience: [{ kind: 'rolle', roleKey: 'vorstand' }] })).json();
+    const links = [`termin:${event.id}`, 'termin:99999', 'aufgabe:1', 'person:1', 'Abholung'];
+    const labels = async (c: any) => (await c.post('/wiki/link-labels', { links })).json();
+    expect(await labels(t.vorstand)).toEqual([expect.objectContaining({ target: `termin:${event.id}`, title: 'Vorstandssitzung' })]);
+    expect(await labels(t.eb)).toEqual([]);
+
+    const a = await (await t.vorstand.post('/wiki', { title: 'Abholung' })).json();
+    await t.vorstand.post('/wiki', { title: 'Tagesablauf', body: `siehe [[wiki:${a.id}]], [[termin:${event.id}]]` });
+    await t.vorstand.put(`/wiki/${a.id}`, { title: 'Abholen', body: '', baseVersion: 1 });
+    expect((await (await t.anna.get(`/wiki/${a.id}`)).json()).linkedFrom.map((x: any) => x.title)).toEqual(['Tagesablauf']);
+    const hit = (await (await t.anna.get('/search?q=tagesablauf')).json()).find((g: any) => g.kind === 'wiki').hits[0];
+    expect(hit.subtitle).toBe('siehe ,');
   });
 });

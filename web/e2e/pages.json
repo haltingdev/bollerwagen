@@ -147,6 +147,10 @@
     "/wiki/medien": {
       "vorstand anna ben emil": {"shows":"Medien","calls":["GET /wiki","GET /wiki/media"]}
     },
+    "/wiki/papierkorb": {
+      "vorstand anna": {"shows":"Papierkorb","calls":["GET /wiki","GET /wiki/trash"]},
+      "ben emil": {"shows":"Für diesen Bereich fehlt dir die Berechtigung.","calls":["GET /wiki"]}
+    },
     "/wiki/1": {
       "vorstand anna ben emil": {"shows":"Verein und Vorstand","calls":["GET /groups","GET /subjects/{id}/comments","GET /wiki","GET /wiki/{id}"]}
     },

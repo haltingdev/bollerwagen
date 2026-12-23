@@ -10431,7 +10431,7 @@
    "method": "DELETE",
    "path": "/wiki/pages/{id}",
    "tag": "Wiki",
-   "summary": "Wiki-Seite löschen (nur ohne Unterseiten)",
+   "summary": "Wiki-Seite in den Papierkorb legen (nur ohne Unterseiten)",
    "module": "wiki",
    "permissions": [
     "wiki.manage"

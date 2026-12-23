@@ -26,6 +26,7 @@ import { rememberReturn } from './lib/returnTo';
 import { ReviewsPage } from './pages/reviews/ReviewsPage';
 import { MyFeedbackPage, QuestionnairePage } from './pages/reviews/QuestionnairePage';
 import { WikiMediaPage } from './pages/wiki/WikiMedia';
+import { WikiTrashPage } from './pages/wiki/WikiTrash';
 import { WikiEditPage, WikiHistoryPage, WikiNewPage, WikiStartPage, WikiViewPage } from './pages/wiki/WikiPages';
 import { StatusPage } from './pages/admissions/StatusPage';
 import { DocumentsPage } from './pages/documents/DocumentsPage';
@@ -144,6 +145,7 @@ const routeTree = root.addChildren([
   route('/wiki', WikiStartPage),
   route('/wiki/neu', WikiNewPage),
   route('/wiki/medien', WikiMediaPage),
+  route('/wiki/papierkorb', WikiTrashPage),
   route('/wiki/$id', WikiViewPage),
   route('/wiki/$id/bearbeiten', WikiEditPage),
   route('/wiki/$id/verlauf', WikiHistoryPage),

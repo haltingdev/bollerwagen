@@ -1,6 +1,6 @@
 # 9. A wiki of our own, without editing together live
 
-- Status: accepted
+- Status: amended by 32
 - Date: 2026-11-13
 
 ## Context

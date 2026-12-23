@@ -490,7 +490,8 @@ impl<'a> Plan<'a> {
     ) {
         for p in pages.get(&parent).into_iter().flatten() {
             let title = p.text("title");
-            let path = self.paths.take(dir, &segment(&title), ".md");
+            let in_trash = if p.text("deletedAt").is_empty() { "" } else { " (Papierkorb)" };
+            let path = self.paths.take(dir, &segment(&format!("{title}{in_trash}")), ".md");
             let body = relative_images(&p.text("body"), images, depth);
             let below = path.trim_end_matches(".md").to_string();
             self.wiki.push(WikiDoc { path, body: format!("# {title}\n\n{body}\n") });

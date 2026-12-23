@@ -5,6 +5,9 @@
 //! - Editing: visible and `wiki.manage`, or `wiki.edit` and the effective edit audience matches (none: everyone with
 //!   `wiki.edit`).
 //! - New pages: at the top only `wiki.manage`, below a page whoever may edit that page.
+//! - Trash: a deleted page is gone for everyone, except in the list of the trash (`wiki.manage`), for 30 days. Only pages
+//!   without subpages can go there, because subpages would otherwise lose the rights they inherit.
+//! - Automatic saves of one person within ten minutes are one version (ADR 32).
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Mutex;
@@ -21,7 +24,7 @@ use sqlx::{SqliteConnection, SqlitePool};
 use crate::audiences::{self, Principals, Rule, drop_audience, principals_of, save_audience};
 use crate::auth::{SessionUser, load_user, require_permission};
 use crate::notifications::{NotifyInput, notify};
-use crate::search::{Doc, Hit, compare_de};
+use crate::search::{self, Doc, Hit, compare_de};
 use crate::subjects::{self, Resolved};
 use crate::vacation::IMMEDIATE;
 use crate::validate::{self, Obj, empty_to_null, invalid, path_int};
@@ -45,6 +48,8 @@ struct Page {
     created_by: Option<i64>,
     updated_at: Option<String>,
     created_at: String,
+    is_template: bool,
+    deleted_at: Option<String>,
 }
 
 /// All pages in their order, with the rules of their audiences
@@ -62,10 +67,16 @@ enum Access {
 
 impl Tree {
     async fn load(c: &mut SqliteConnection) -> Result<Self, sqlx::Error> {
+        Self::load_with(c, false).await
+    }
+
+    async fn load_with(c: &mut SqliteConnection, trash: bool) -> Result<Self, sqlx::Error> {
         let pages: Vec<Page> = sqlx::query_as(
-            "SELECT id, subject_id, parent_id, title, version, audience_id, edit_audience_id, sort_order, created_by, updated_at, created_at
-             FROM wiki_pages ORDER BY sort_order, title",
+            "SELECT id, subject_id, parent_id, title, version, audience_id, edit_audience_id, sort_order, created_by, updated_at, created_at,
+               is_template, deleted_at
+             FROM wiki_pages WHERE ? OR deleted_at IS NULL ORDER BY sort_order, title",
         )
+        .bind(trash)
         .fetch_all(&mut *c)
         .await?;
         let rules = audiences::rules_of_all(c, pages.iter().flat_map(|p| [p.audience_id, p.edit_audience_id]).flatten().collect()).await?;
@@ -196,6 +207,66 @@ impl Editors {
     }
 }
 
+// --- Automatic saves ------------------------------------------------------------------------
+
+/// Pages saved automatically whose watchers have not been told yet, by page and person. Only in memory: when the server
+/// stops, `notify_settled` empties it.
+#[derive(Default)]
+pub struct Unsettled(Mutex<HashMap<(i64, i64), (String, Instant)>>);
+
+/// Editing has settled once nothing was saved for this long
+pub const SETTLED: Duration = Duration::from_secs(5 * 60);
+
+impl Unsettled {
+    /// Test server: new database
+    pub fn clear(&self) {
+        self.0.lock().expect("unsettled wiki pages").clear();
+    }
+
+    fn saved(&self, page: i64, user: &SessionUser, now: Instant) {
+        self.0.lock().expect("unsettled wiki pages").insert((page, user.id), (user.name.clone(), now));
+    }
+
+    fn forget(&self, page: i64, user: i64) {
+        self.0.lock().expect("unsettled wiki pages").remove(&(page, user));
+    }
+
+    /// Takes out what has been quiet for `quiet`: page, person, name
+    fn take(&self, quiet: Duration, now: Instant) -> Vec<(i64, i64, String)> {
+        let mut all = self.0.lock().expect("unsettled wiki pages");
+        all.extract_if(|_, (_, at)| now.duration_since(*at) >= quiet).map(|((page, user), (name, _))| (page, user, name)).collect()
+    }
+}
+
+/// Tells the watchers about automatic saves once nobody has written for `quiet` (every minute, and at the end)
+pub async fn notify_settled(state: &AppState, db: &SqlitePool, quiet: Duration) -> Result<(), ApiError> {
+    for (id, by, name) in state.wiki_unsettled.take(quiet, Instant::now()) {
+        let page: Option<(Option<i64>, String, i64)> =
+            sqlx::query_as("SELECT subject_id, title, version FROM wiki_pages WHERE id = ? AND deleted_at IS NULL")
+                .bind(id)
+                .fetch_optional(db)
+                .await?;
+        if let Some((subject_id, title, version)) = page {
+            notify_changed(state, db, (id, subject_id, &title), (by, &name), format!("Version {version}")).await?;
+        }
+    }
+    Ok(())
+}
+
+/// Is the current version an automatic or plain save of the same person from the last ten minutes? Then the next
+/// automatic save takes its place. The first version and versions with a note stay.
+async fn continues(c: &mut SqliteConnection, page_id: i64, version: i64, me: i64) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM wiki_revisions WHERE page_id = ? AND version = ? AND version > 1 AND author_id = ?
+           AND summary IS NULL AND created_at > datetime('now', '-10 minutes'))",
+    )
+    .bind(page_id)
+    .bind(version)
+    .bind(me)
+    .fetch_one(c)
+    .await
+}
+
 // --- Text -----------------------------------------------------------------------------------
 
 /// Is the image (still) in the content of the page?
@@ -220,12 +291,50 @@ fn wiki_links(body: &str) -> impl Iterator<Item = &str> {
             let (title, text) = inner.split_once('|').map_or((inner, None), |(t, x)| (t, Some(x)));
             if link[inner.len()..].starts_with("]]") && part(title) && text.is_none_or(part) {
                 rest = &link[inner.len() + 2..];
-                return Some(title);
+                // in a table the bar has a backslash in front
+                return Some(title.trim_end_matches('\\'));
             }
             rest = &rest[i + 1..];
         }
         None
     })
+}
+
+/// Kinds of the search that a page can link to as `[[aufgabe:12]]`; `[[wiki:12]]` is a page, whatever its title is
+const RECORDS: [&str; 3] = ["aufgabe", "termin", "dokument"];
+
+/// Kind and id in a link such as `aufgabe:12`
+fn reference(target: &str) -> Option<(&str, i64)> {
+    let (kind, id) = target.trim().split_once(':')?;
+    let known = kind == "wiki" || RECORDS.contains(&kind);
+    (known && id.bytes().all(|b| b.is_ascii_digit())).then(|| id.parse().ok().map(|id| (kind, id)))?
+}
+
+/// Does a link lead to the page with this id and title (in lower case)?
+fn leads_to(link: &str, id: i64, title: &str) -> bool {
+    match reference(link) {
+        Some((kind, to)) => kind == "wiki" && to == id,
+        None => link.trim().to_lowercase() == title,
+    }
+}
+
+/// Links by number out of the text, which say nothing to a reader; their own text stays
+fn without_references(s: &str) -> String {
+    let mut parts = s.split("[[");
+    let mut out = parts.next().unwrap_or_default().to_string();
+    for part in parts {
+        match part.split_once("]]") {
+            Some((link, rest)) if reference(link.split('|').next().unwrap_or_default()).is_some() => {
+                out.push_str(link.split_once('|').map_or("", |(_, text)| text));
+                out.push_str(rest);
+            }
+            _ => {
+                out.push_str("[[");
+                out.push_str(part);
+            }
+        }
+    }
+    out
 }
 
 /// Links to images, `(/api/files/12…)`, out of the text
@@ -252,7 +361,7 @@ fn without_image_links(s: &str) -> String {
 /// Short excerpt around the first hit, without Markdown characters
 fn snippet(body: &str, text: &str) -> Option<String> {
     const LEN: usize = 140;
-    let plain: String = body.chars().map(|c| if "#>*_`~[]|-".contains(c) { ' ' } else { c }).collect();
+    let plain: String = without_references(body).chars().map(|c| if "#>*_`~[]|-".contains(c) { ' ' } else { c }).collect();
     let plain: Vec<char> = without_image_links(&plain).split_whitespace().collect::<Vec<_>>().join(" ").chars().collect();
     // one character stays one character, so positions fit
     let lower = |c: &char| c.to_lowercase().next().unwrap_or(*c);
@@ -278,7 +387,8 @@ async fn bodies(c: &mut SqliteConnection, ids: &[i64]) -> Result<Vec<(i64, Strin
 }
 
 pub async fn search_documents(db: &SqlitePool) -> Result<Vec<Doc>, sqlx::Error> {
-    let rows: Vec<(i64, String, String)> = sqlx::query_as("SELECT id, title, body FROM wiki_pages").fetch_all(db).await?;
+    let rows: Vec<(i64, String, String)> =
+        sqlx::query_as("SELECT id, title, body FROM wiki_pages WHERE deleted_at IS NULL").fetch_all(db).await?;
     Ok(rows.into_iter().map(|(id, title, body)| Doc { id, title, text: vec![Some(body)] }).collect())
 }
 
@@ -332,7 +442,7 @@ async fn notify_changed(
     state: &AppState,
     db: &SqlitePool,
     (id, subject_id, title): (i64, Option<i64>, &str),
-    by: &SessionUser,
+    (by, by_name): (i64, &str),
     text: String,
 ) -> Result<(), ApiError> {
     let Some(subject_id) = subject_id else { return Ok(()) };
@@ -346,7 +456,7 @@ async fn notify_changed(
     let tree = Tree::load(&mut *db.acquire().await?).await?;
     let mut user_ids = Vec::new();
     for u in subjects::active_watchers(db, subject_id).await? {
-        if u == by.id || recent.contains(&u) {
+        if u == by || recent.contains(&u) {
             continue;
         }
         let Some(user) = load_user(db, u).await? else { continue };
@@ -360,7 +470,7 @@ async fn notify_changed(
         category: "wiki".into(),
         kind: "wiki.changed".into(),
         subject_id: Some(subject_id),
-        title: format!("{} hat „{title}“ geändert", by.name),
+        title: format!("{} hat „{title}“ geändert", by_name),
         body: Some(text),
         link: Some(link),
         ..Default::default()
@@ -389,13 +499,13 @@ async fn detail(state: &AppState, db: &SqlitePool, me: &SessionUser, p: &Princip
     let name = |u: Option<i64>| u.and_then(|u| names.get(&u));
     let rules = |r: &[Rule]| r.iter().map(Rule::to_json).collect::<Vec<_>>();
     let short = |p: &Page| json!({ "id": p.id, "title": p.title });
-    // back links: visible pages whose content has [[title]] (case does not matter)
+    // back links: visible pages whose content has [[title]] (case does not matter) or [[wiki:id]]
     let others: Vec<i64> = tree.pages.iter().map(|x| x.id).filter(|x| *x != id && view.sees(*x)).collect();
     let needle = pg.title.trim().to_lowercase();
     let mut linked: Vec<(i64, String)> = bodies(&mut c, &others)
         .await?
         .into_iter()
-        .filter(|(_, _, body)| wiki_links(body).any(|t| t.trim().to_lowercase() == needle))
+        .filter(|(_, _, body)| wiki_links(body).any(|t| leads_to(t, id, &needle)))
         .map(|(id, title, _)| (id, title))
         .collect();
     linked.sort_by(|a, b| compare_de(&a.1, &b.1));
@@ -410,6 +520,7 @@ async fn detail(state: &AppState, db: &SqlitePool, me: &SessionUser, p: &Princip
         "editAudience": pg.edit_audience_id.map(|a| rules(tree.own(a))),
         "effectiveAudience": tree.effective(id, Access::Read).map(rules),
         "effectiveEditAudience": tree.effective(id, Access::Edit).map(rules),
+        "isTemplate": pg.is_template,
         "canEdit": view.edits(id), "canManage": me.can("wiki.manage"), "canCreateChild": view.creates_under(Some(id)),
         "editingBy": state.wiki_editors.others(id, me.id, Instant::now()),
         "linkedFrom": linked.into_iter().map(|(id, title)| json!({ "id": id, "title": title })).collect::<Vec<_>>(),
@@ -482,6 +593,7 @@ pub async fn list(State(state): State<AppState>, headers: HeaderMap) -> Result<J
             json!({
                 "id": x.id, "parentId": x.parent_id, "title": x.title, "sortOrder": x.sort_order,
                 "updatedAt": x.updated_at.as_ref().unwrap_or(&x.created_at), "restricted": x.audience_id.is_some(),
+                "isTemplate": x.is_template, "canEdit": view.edits(x.id),
             })
         })
         .collect();
@@ -537,7 +649,7 @@ pub async fn delete_media(State(state): State<AppState>, headers: HeaderMap, Pat
         return Err(ApiError::new(404, "Bild nicht gefunden"));
     }
     if pages.iter().any(|page| !view.sees(*page)) {
-        return Err(ApiError::new(409, "Das Bild gehört auch zu einer Seite, die du nicht sehen kannst."));
+        return Err(ApiError::new(409, "Das Bild gehört auch zu einer Seite, die du nicht sehen kannst oder die im Papierkorb liegt."));
     }
     let used: Vec<String> = bodies(&mut tx, &pages)
         .await?
@@ -641,7 +753,8 @@ async fn store(
     add_revision(c, id, next, (title, body, summary), me).await
 }
 
-/// PUT /api/wiki/{id} – `baseVersion` must be the current version, otherwise someone else saved in between (409)
+/// PUT /api/wiki/{id} – `baseVersion` must be the current version, otherwise someone else saved in between (409).
+/// `autosave`: the editor saves by itself while somebody writes; see `continues` and `notify_settled`.
 pub async fn update(
     State(state): State<AppState>,
     headers: HeaderMap,
@@ -657,6 +770,7 @@ pub async fn update(
     let text = page_body(&o)?.ok_or_else(|| invalid("body", "Text erwartet"))?;
     let base = required_id(&o, "baseVersion")?;
     let summary = empty_to_null(o.opt_text("summary", 300)?.flatten());
+    let autosave = o.opt_bool("autosave")?.unwrap_or(false);
     let mut tx = db.begin_with(IMMEDIATE).await?;
     let tree = Tree::load(&mut tx).await?;
     let pg = View { tree: &tree, user: &me, p: &p }.require_editable(id)?.clone();
@@ -669,10 +783,19 @@ pub async fn update(
     let current: String = sqlx::query_scalar("SELECT body FROM wiki_pages WHERE id = ?").bind(id).fetch_one(&mut *tx).await?;
     if pg.title != title || current != text {
         let next = pg.version + 1;
+        if autosave && summary.is_none() && continues(&mut tx, id, pg.version, me.id).await? {
+            // the number goes up all the same: other editors notice by it that the text has changed
+            sqlx::query("DELETE FROM wiki_revisions WHERE page_id = ? AND version = ?").bind(id).bind(pg.version).execute(&mut *tx).await?;
+        }
         store(&mut tx, id, next, (&title, &text, summary.as_deref()), me.id).await?;
         tx.commit().await?;
-        let note = summary.unwrap_or_else(|| format!("Version {next}"));
-        notify_changed(&state, &db, (id, pg.subject_id, &title), &me, note).await?;
+        if autosave {
+            state.wiki_unsettled.saved(id, &me, Instant::now());
+        } else {
+            state.wiki_unsettled.forget(id, me.id);
+            let note = summary.unwrap_or_else(|| format!("Version {next}"));
+            notify_changed(&state, &db, (id, pg.subject_id, &title), (me.id, &me.name), note).await?;
+        }
         if let Some(s) = pg.subject_id {
             subjects::watch(&db, s, &[me.id], "beteiligt").await?;
         }
@@ -700,7 +823,7 @@ pub async fn editing(
     Ok(Json(json!({ "editingBy": state.wiki_editors.others(id, me.id, now), "version": version })))
 }
 
-/// PATCH /api/wiki/{id}/settings – place and rights
+/// PATCH /api/wiki/{id}/settings – place, rights, and whether new pages can start from it
 pub async fn update_settings(
     State(state): State<AppState>,
     headers: HeaderMap,
@@ -716,6 +839,7 @@ pub async fn update_settings(
     let sort_order = o.opt_id("sortOrder")?;
     let audience = opt_audience(&o, "audience")?;
     let edit_audience = opt_audience(&o, "editAudience")?;
+    let is_template = o.opt_bool("isTemplate")?;
     let mut tx = db.begin_with(IMMEDIATE).await?;
     let tree = Tree::load(&mut tx).await?;
     let view = View { tree: &tree, user: &me, p: &p };
@@ -729,11 +853,12 @@ pub async fn update_settings(
             *slot = save_audience(&mut tx, *slot, &rules).await?;
         }
     }
-    sqlx::query("UPDATE wiki_pages SET parent_id = ?, sort_order = ?, audience_id = ?, edit_audience_id = ? WHERE id = ?")
+    sqlx::query("UPDATE wiki_pages SET parent_id = ?, sort_order = ?, audience_id = ?, edit_audience_id = ?, is_template = ? WHERE id = ?")
         .bind(parent.unwrap_or(pg.parent_id))
         .bind(sort_order.unwrap_or(pg.sort_order))
         .bind(ids[0])
         .bind(ids[1])
+        .bind(is_template.unwrap_or(pg.is_template))
         .bind(id)
         .execute(&mut *tx)
         .await?;
@@ -789,21 +914,145 @@ pub async fn move_page(
     Ok(Json(detail(&state, &db, &me, &p, id).await?))
 }
 
-/// DELETE /api/wiki/{id} – only pages without subpages
+/// DELETE /api/wiki/{id} – into the trash; only pages without subpages
 pub async fn delete(State(state): State<AppState>, headers: HeaderMap, Path(id): Path<String>) -> Result<StatusCode, ApiError> {
     let db = state.db().await;
     let (me, p) = enter(&state, &db, &headers, "wiki.manage").await?;
     let id = path_int("id", &id)?;
     let mut tx = db.begin_with(IMMEDIATE).await?;
     let tree = Tree::load(&mut tx).await?;
-    let title = &View { tree: &tree, user: &me, p: &p }.require(id)?.title;
+    let pg = View { tree: &tree, user: &me, p: &p }.require(id)?;
     if tree.children(Some(id)).next().is_some() {
         return Err(ApiError::new(409, "Die Seite hat noch Unterseiten"));
     }
-    sqlx::query("DELETE FROM wiki_pages WHERE id = ?").bind(id).execute(&mut *tx).await?;
-    log(&mut tx, &me, "wiki.deleted", id, None, &format!("Wiki-Seite gelöscht: {title}")).await?;
+    sqlx::query("UPDATE wiki_pages SET deleted_at = ?, deleted_by = ? WHERE id = ?")
+        .bind(iso_now())
+        .bind(me.id)
+        .bind(id)
+        .execute(&mut *tx)
+        .await?;
+    log(&mut tx, &me, "wiki.trashed", id, pg.subject_id, &format!("Wiki-Seite in den Papierkorb gelegt: {}", pg.title)).await?;
     tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+// --- Trash ----------------------------------------------------------------------------------
+
+/// Days a page stays in the trash
+const TRASH_DAYS: i64 = 30;
+
+/// A page in the trash that this person would see if it were not there
+fn trashed<'a>(view: &View<'a>, id: i64) -> Result<&'a Page, ApiError> {
+    view.require(id).ok().filter(|pg| pg.deleted_at.is_some()).ok_or_else(|| ApiError::new(404, "Seite nicht im Papierkorb"))
+}
+
+/// GET /api/wiki/trash – newest first
+pub async fn trash(State(state): State<AppState>, headers: HeaderMap) -> Result<Json<Value>, ApiError> {
+    let db = state.db().await;
+    let (me, p) = enter(&state, &db, &headers, "wiki.manage").await?;
+    let mut c = db.acquire().await?;
+    let tree = Tree::load_with(&mut c, true).await?;
+    let view = View { tree: &tree, user: &me, p: &p };
+    type Row = (i64, String, Option<String>);
+    let rows: Vec<Row> = sqlx::query_as(
+        "SELECT w.id, date(w.deleted_at, ?), u.name FROM wiki_pages w LEFT JOIN users u ON u.id = w.deleted_by
+         WHERE w.deleted_at IS NOT NULL ORDER BY w.deleted_at DESC, w.id DESC",
+    )
+    .bind(format!("+{TRASH_DAYS} days"))
+    .fetch_all(&mut *c)
+    .await?;
+    let out = rows.into_iter().filter(|r| view.sees(r.0)).filter_map(|(id, until, by)| {
+        let pg = tree.get(id)?;
+        let parent = pg.parent_id.and_then(|x| tree.get(x)).map(|x| &x.title);
+        Some(json!({
+            "id": id, "title": pg.title, "parentTitle": parent, "deletedAt": pg.deleted_at, "deletedByName": by, "keptUntil": until,
+        }))
+    });
+    Ok(Json(out.collect()))
+}
+
+/// POST /api/wiki/trash/{id}/restore – back to its place. The page above has to be there: at another place the page would
+/// get other rights.
+pub async fn restore_from_trash(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Result<Json<Value>, ApiError> {
+    let db = state.db().await;
+    let (me, p) = enter(&state, &db, &headers, "wiki.manage").await?;
+    let id = path_int("id", &id)?;
+    let mut tx = db.begin_with(IMMEDIATE).await?;
+    let tree = Tree::load_with(&mut tx, true).await?;
+    let pg = trashed(&View { tree: &tree, user: &me, p: &p }, id)?;
+    if let Some(parent) = pg.parent_id.and_then(|x| tree.get(x)).filter(|x| x.deleted_at.is_some()) {
+        return Err(ApiError::new(409, format!("Bitte zuerst die Seite darüber wiederherstellen: „{}“", parent.title)));
+    }
+    sqlx::query("UPDATE wiki_pages SET deleted_at = NULL, deleted_by = NULL WHERE id = ?").bind(id).execute(&mut *tx).await?;
+    let summary = format!("Wiki-Seite aus dem Papierkorb geholt: {}", pg.title);
+    log(&mut tx, &me, "wiki.untrashed", id, pg.subject_id, &summary).await?;
+    tx.commit().await?;
+    Ok(Json(detail(&state, &db, &me, &p, id).await?))
+}
+
+/// DELETE /api/wiki/trash/{id} – for good, with all versions and comments
+pub async fn delete_from_trash(State(state): State<AppState>, headers: HeaderMap, Path(id): Path<String>) -> Result<StatusCode, ApiError> {
+    let db = state.db().await;
+    let (me, p) = enter(&state, &db, &headers, "wiki.manage").await?;
+    let id = path_int("id", &id)?;
+    let mut tx = db.begin_with(IMMEDIATE).await?;
+    let tree = Tree::load_with(&mut tx, true).await?;
+    let pg = trashed(&View { tree: &tree, user: &me, p: &p }, id)?;
+    if tree.children(Some(id)).next().is_some() {
+        return Err(ApiError::new(409, "Im Papierkorb liegen noch Unterseiten dieser Seite"));
+    }
+    sqlx::query("DELETE FROM wiki_pages WHERE id = ?").bind(id).execute(&mut *tx).await?;
+    log(&mut tx, &me, "wiki.deleted", id, None, &format!("Wiki-Seite gelöscht: {}", pg.title)).await?;
+    tx.commit().await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Deletes for good what has been in the trash for 30 days. Subpages first; they got there before the page above.
+pub async fn empty_trash(db: &SqlitePool, today: jiff::civil::Date) -> Result<u64, sqlx::Error> {
+    let mut deleted = 0;
+    loop {
+        let n = sqlx::query(
+            "DELETE FROM wiki_pages WHERE date(deleted_at, ?) < ? AND id NOT IN (SELECT parent_id FROM wiki_pages WHERE parent_id IS NOT NULL)",
+        )
+        .bind(format!("+{TRASH_DAYS} days"))
+        .bind(today.to_string())
+        .execute(db)
+        .await?
+        .rows_affected();
+        if n == 0 {
+            return Ok(deleted);
+        }
+        deleted += n;
+    }
+}
+
+// --- Links to records -------------------------------------------------------------------------
+
+/// POST /api/wiki/link-labels {links} – title and address of the tasks, events and documents behind links such as
+/// `aufgabe:12`, checked like the page they belong to. What is missing in the answer does not exist or is not for this
+/// person; the answer does not say which.
+pub async fn link_labels(State(state): State<AppState>, headers: HeaderMap, body: Body) -> Result<Json<Value>, ApiError> {
+    let db = state.db().await;
+    let (me, _) = enter(&state, &db, &headers, "wiki.view").await?;
+    let links = Obj(&validate::object(body)?).opt_str_array("links")?.unwrap_or_default();
+    if links.len() > 500 {
+        return Err(invalid("links", "Höchstens 500 Verweise"));
+    }
+    let mut out = Vec::new();
+    for kind in RECORDS {
+        let ids: HashSet<i64> = links.iter().filter_map(|l| reference(l)).filter(|r| r.0 == kind).map(|r| r.1).collect();
+        if ids.is_empty() {
+            continue;
+        }
+        for h in search::records(&db, kind, &me, &ids).await? {
+            out.push(json!({ "target": format!("{kind}:{}", h.id), "title": h.title, "link": h.link }));
+        }
+    }
+    Ok(Json(Value::Array(out)))
 }
 
 // --- Versions -------------------------------------------------------------------------------
@@ -893,7 +1142,7 @@ pub async fn restore(
     store(&mut tx, id, last.unwrap_or(pg.version) + 1, (&r.title, &r.body, Some(&summary)), me.id).await?;
     log(&mut tx, &me, "wiki.restored", id, pg.subject_id, &format!("Wiki-Seite „{}“: {summary}", r.title)).await?;
     tx.commit().await?;
-    notify_changed(&state, &db, (id, pg.subject_id, &r.title), &me, summary).await?;
+    notify_changed(&state, &db, (id, pg.subject_id, &r.title), (me.id, &me.name), summary).await?;
     Ok(Json(detail(&state, &db, &me, &p, id).await?))
 }
 
@@ -960,6 +1209,33 @@ mod tests {
     }
 
     #[test]
+    fn references() {
+        assert_eq!(reference("aufgabe:12"), Some(("aufgabe", 12)));
+        assert_eq!(reference(" wiki:3 "), Some(("wiki", 3)));
+        for none in ["kind:1", "aufgabe:", "aufgabe:x", "aufgabe:-1", "Aufgabe 12", "aufgabe:99999999999999999999"] {
+            assert_eq!(reference(none), None, "{none}");
+        }
+        assert!(
+            leads_to("wiki:3", 3, "eis") && leads_to("Eis ", 3, "eis") && !leads_to("wiki:4", 3, "eis") && !leads_to("aufgabe:3", 3, "eis")
+        );
+        assert_eq!(without_references("Siehe [[aufgabe:12]] und [[termin:3|Fest]], [[Eis]] [[x"), "Siehe  und Fest, [[Eis]] [[x");
+        assert_eq!(wiki_links(r"| [[Eis\|essen]] |").collect::<Vec<_>>(), ["Eis"]);
+    }
+
+    #[test]
+    fn settling() {
+        let (u, t, min) = (Unsettled::default(), Instant::now(), Duration::from_secs(60));
+        u.saved(1, &user(1), t);
+        u.saved(2, &user(1), t);
+        u.saved(1, &user(1), t + 2 * min); // still writing
+        assert_eq!(u.take(SETTLED, t + 5 * min), [(2, 1, "u1".to_string())]);
+        assert_eq!(u.take(SETTLED, t + 7 * min), [(1, 1, "u1".to_string())]);
+        u.saved(1, &user(1), t);
+        u.forget(1, 1);
+        assert!(u.take(Duration::ZERO, t).is_empty());
+    }
+
+    #[test]
     fn editors_expire() {
         let (e, t) = (Editors::default(), Instant::now());
         e.mark(1, &user(1), true, t);
@@ -985,6 +1261,8 @@ mod tests {
             created_by,
             updated_at: None,
             created_at: String::new(),
+            is_template: false,
+            deleted_at: None,
         };
         let pages = vec![page(1, None, Some(10), None), page(2, Some(1), None, Some(8)), page(3, Some(2), Some(11), None)];
         let rules = HashMap::from([(10, vec![Rule::Person(7)]), (11, vec![Rule::All])]);

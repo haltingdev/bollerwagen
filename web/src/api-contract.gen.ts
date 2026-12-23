@@ -16,7 +16,7 @@ export type PostDocumentsIdVersions = { id: number; subjectId: null | number; fo
 export type DeletePlanningRuleRule = { state: null | "BB" | "BE" | "BW" | "BY" | "HB" | "HE" | "HH" | "MV" | "NI" | "NW" | "RP" | "SH" | "SL" | "SN" | "ST" | "TH"; label: string; asOf: null | string; fullTimeHours: number; scopes: ({ key: string; label: string; above: number; upTo: null | number; baseScope?: string })[]; ageBands: ({ key: string; label: string; fromMonths: number; toMonths: null | number })[]; childrenPerFte: { [key: string]: { [key: string]: null | number } }; surcharges: Surcharges; flags: ({ key: string; label: string; hint?: string })[]; leadershipChildrenPerFte: null | number; notes: (string)[]; sources: ({ label: string; url: string })[] };
 export type GetAuthMePermissions = ("admissions.manage" | "announcements.create" | "announcements.send" | "announcements.view" | "attendance.record" | "attendance.report" | "attendance.view" | "audit.view" | "calendar.view" | "children.own" | "comments.moderate" | "data.export" | "documents.manage" | "documents.personnel" | "documents.upload" | "documents.view" | "duties.manage" | "duties.view" | "events.create" | "events.manage" | "families.manage" | "families.view" | "groups.manage" | "health.manage" | "health.view" | "hiring.manage" | "import.run" | "members.manage" | "planning.view" | "purchases.approve" | "reviews.manage" | "reviews.own" | "roster.edit" | "roster.view" | "settings.manage" | "tasks.create" | "tasks.manage" | "users.manage" | "vacation.calendar" | "vacation.decide" | "vacation.manage" | "vacation.request" | "vacation.viewAll" | "wiki.edit" | "wiki.manage" | "wiki.view")[];
 export type Changes = ({ kind: "add_child"; id: string; label: string; birthDate: string; from: string; to?: null | string; scope: string; flags?: (string)[]; groupId?: null | number } | { kind: "add_staff"; id: string; label: string; weeklyHours: number; category: "leitung" | "paedagogisch"; sharePct?: number; from: string; to?: null | string; groupId?: null | number } | { kind: "capacity"; id: string; groupId: number; from: string; capacity: null | number } | { kind: "change_child"; id: string; childId: number; from: string; scope?: null | string; groupId?: null | number; flags?: (string)[] | null } | { kind: "change_staff"; id: string; userId: number; from: string; weeklyHours: number } | { kind: "end_child"; id: string; childId: number; from: string } | { kind: "end_staff"; id: string; userId: number; from: string } | { kind: "skip_application"; id: string; applicationId: number })[];
-export type PostWikiIdMove = { id: number; subjectId: null | number; parentId: null | number; title: string; body: string; version: number; createdAt: string; createdByName: null | string; updatedAt: string; updatedByName: null | string; breadcrumb: ({ id: number; title: string })[]; children: ({ id: number; title: string })[]; audience: PostAnnouncementsIdAckAudience | null; editAudience: PostAnnouncementsIdAckAudience | null; effectiveAudience: PostAnnouncementsIdAckAudience | null; effectiveEditAudience: PostAnnouncementsIdAckAudience | null; canEdit: boolean; canManage: boolean; canCreateChild: boolean; editingBy: ({ id: number; name: string })[]; linkedFrom: ({ id: number; title: string })[] };
+export type PostWikiIdMove = { id: number; subjectId: null | number; parentId: null | number; title: string; body: string; version: number; createdAt: string; createdByName: null | string; updatedAt: string; updatedByName: null | string; breadcrumb: ({ id: number; title: string })[]; children: ({ id: number; title: string })[]; audience: PostAnnouncementsIdAckAudience | null; editAudience: PostAnnouncementsIdAckAudience | null; effectiveAudience: PostAnnouncementsIdAckAudience | null; effectiveEditAudience: PostAnnouncementsIdAckAudience | null; canEdit: boolean; canManage: boolean; canCreateChild: boolean; editingBy: ({ id: number; name: string })[]; linkedFrom: ({ id: number; title: string })[]; isTemplate: boolean };
 export type DeleteFamiliesChildrenIdGuardiansUserId = { id: number; firstName: string; lastName: string; birthDate: null | string; startDate: null | string; endDate: null | string; careHours: null | number; notes: null | string; allergies: null | string; careNotes: null | string; voucher: null | string; integrationStatus: boolean; careScope: null | string; staffingFlags: (string)[]; createdAt: string; group: null | { id: number; name: string; color: "amber" | "brand" | "emerald" | "orange" | "rose" | "sky" | "slate" | "violet" }; groupHistory: GroupHistory; guardians: ({ userId: number; name: string; email: string; relation: null | string })[] };
 export type DeleteFamiliesHouseholdsIdChildrenChildId = { id: number; name: string; note: null | string; createdAt: string; members: ({ id: number; name: string; email: string; primaryContact: boolean })[]; children: Children; active: boolean };
 export type PatchVacationSickId = { id: number; userId: number; userName: string; kind: "child_sick" | "sick"; startDate: string; endDate: string; comment: null | string; sickNote: boolean; needsSickNote: boolean; workdays: number; createdBy: null | number; createdAt: string };
@@ -992,12 +992,12 @@ export type ApiSchema = {
     $get: { input: { param: { id: string } }; output: ({ version: number; title: string; summary: null | string; createdAt: string; authorName: null | string })[]; outputFormat: "json"; status: ContentfulStatusCode };
   };
   "/wiki/:id/settings": {
-    $patch: { input: { param: { id: string }; json: { parentId?: null | number; sortOrder?: number; audience?: PostAnnouncementsIdAckAudience; editAudience?: PostAnnouncementsIdAckAudience } }; output: PostWikiIdMove; outputFormat: "json"; status: ContentfulStatusCode };
+    $patch: { input: { param: { id: string }; json: { parentId?: null | number; sortOrder?: number; audience?: PostAnnouncementsIdAckAudience; editAudience?: PostAnnouncementsIdAckAudience; isTemplate?: boolean } }; output: PostWikiIdMove; outputFormat: "json"; status: ContentfulStatusCode };
   };
   "/wiki/:id": {
     $delete: { input: { param: { id: string } }; output: {}; outputFormat: "body"; status: 204 };
     $get: { input: { param: { id: string } }; output: PostWikiIdMove; outputFormat: "json"; status: ContentfulStatusCode };
-    $put: { input: { param: { id: string }; json: { title: string; body: string; baseVersion: number; summary?: null | string } }; output: PostWikiIdMove; outputFormat: "json"; status: ContentfulStatusCode };
+    $put: { input: { param: { id: string }; json: { title: string; body: string; baseVersion: number; summary?: null | string; autosave?: boolean } }; output: PostWikiIdMove; outputFormat: "json"; status: ContentfulStatusCode };
   };
   "/wiki/media/:fileId": {
     $delete: { input: { param: { fileId: string } }; output: {}; outputFormat: "body"; status: 204 };
@@ -1005,8 +1005,20 @@ export type ApiSchema = {
   "/wiki/media": {
     $get: { input: {  }; output: ({ id: number; name: string; contentType: string; size: number; createdAt: string; encrypted: boolean; url: string; uploadedByName: null | string; pages: ({ id: number; title: string; inUse: boolean })[]; inUse: boolean })[]; outputFormat: "json"; status: ContentfulStatusCode };
   };
+  "/wiki/link-labels": {
+    $post: { input: { json: { links: (string)[] } }; output: ({ target: string; title: string; link: string })[]; outputFormat: "json"; status: ContentfulStatusCode };
+  };
+  "/wiki/trash": {
+    $get: { input: {  }; output: ({ id: number; title: string; parentTitle: null | string; deletedAt: string; deletedByName: null | string; keptUntil: string })[]; outputFormat: "json"; status: ContentfulStatusCode };
+  };
+  "/wiki/trash/:id": {
+    $delete: { input: { param: { id: string } }; output: {}; outputFormat: "body"; status: 204 };
+  };
+  "/wiki/trash/:id/restore": {
+    $post: { input: { param: { id: string } }; output: PostWikiIdMove; outputFormat: "json"; status: ContentfulStatusCode };
+  };
   "/wiki": {
-    $get: { input: {  }; output: { canCreateTop: boolean; pages: ({ id: number; parentId: null | number; title: string; sortOrder: number; updatedAt: string; restricted: boolean })[] }; outputFormat: "json"; status: ContentfulStatusCode };
+    $get: { input: {  }; output: { canCreateTop: boolean; pages: ({ id: number; parentId: null | number; title: string; sortOrder: number; updatedAt: string; restricted: boolean; isTemplate: boolean; canEdit: boolean })[] }; outputFormat: "json"; status: ContentfulStatusCode };
     $post: { input: { json: { parentId?: null | number; title: string; body?: string; audience?: PostAnnouncementsIdAckAudience; editAudience?: PostAnnouncementsIdAckAudience } }; output: PostWikiIdMove; outputFormat: "json"; status: 201 };
   };
 };

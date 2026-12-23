@@ -1,28 +1,53 @@
 /**
  * Markdown → safe HTML for wiki pages.
- * GitHub flavour (tables, checklists), links to pages as [[page title]] or [[page title|text]].
+ * GitHub flavour (tables, checklists), links to pages as [[page title]] or [[page title|text]], to records
+ * as in references.ts.
  * The result always goes through DOMPurify: page content cannot inject its own script or HTML.
  */
 import DOMPurify from 'dompurify';
 import { Marked } from 'marked';
+import { RECORD_LABELS, reference, refKey, type LinkRecord } from './references';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-/**
- * Replaces [[title]] with links. Unknown titles: a link to create the page (below `createUnder`) if the person
- * may create pages there, otherwise only marked.
- */
-function wikiLinks(md: string, titles: Map<string, number>, createUnder?: number) {
+/** Text for a link: as `esc`, and no character in it is read as Markdown (a title with `*` or `|`) */
+const text = (s: string) => esc(s).replace(/[*_`~[\]|\\]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+export interface LinkTargets {
+  pages: { id: number; title: string }[];
+  /** titles of linked records; undefined while they load */
+  records?: Map<string, LinkRecord> | undefined;
+  /** a link to a page that does not exist yet leads to creating it below this page, if the person may */
+  createUnder?: number | undefined;
+}
+
+/** Replaces [[title]] and [[aufgabe:12]] with links; what does not exist (for this person) is only marked. */
+function wikiLinks(md: string, { pages, records, createUnder }: LinkTargets) {
+  const titles = new Map(pages.map((p) => [p.title.toLowerCase(), p.id]));
   return md.replace(/\[\[([^\]|\n]{1,200})(?:\|([^\]\n]{1,200}))?\]\]/g, (_, rawTitle: string, rawText?: string) => {
-    const title = rawTitle.trim();
-    const text = esc((rawText ?? title).trim());
+    // inside a table the bar has a backslash in front
+    const title = (rawText === undefined ? rawTitle : rawTitle.replace(/\\$/, '')).trim();
+    const own = rawText?.trim();
+    const link = (href: string, label: string) => `<a href="${esc(href)}" data-wiki-link>${text(label)}</a>`;
+    const missing = (label: string, hint: string) => `<span class="wiki-missing" title="${esc(hint)}">${text(label)}</span>`;
+    const ref = reference(title);
+    if (ref?.kind === 'wiki') {
+      const page = pages.find((p) => p.id === ref.id);
+      return page ? link(`/wiki/${page.id}`, own || page.title) : missing(own || 'Seite', GONE);
+    }
+    if (ref) {
+      const record = records?.get(refKey(ref));
+      const label = own || record?.title || RECORD_LABELS[ref.kind]!;
+      return record ? link(record.link, label) : records ? missing(label, GONE) : `<span>${text(label)}</span>`;
+    }
     const id = titles.get(title.toLowerCase());
-    if (id) return `<a href="/wiki/${id}" data-wiki-link>${text}</a>`;
-    const hint = `Seite „${esc(title)}“ gibt es noch nicht`;
-    if (createUnder === undefined) return `<span class="wiki-missing" title="${hint}">${text}</span>`;
-    return `<a class="wiki-missing" href="/wiki/neu?parent=${createUnder}&amp;titel=${encodeURIComponent(title)}" title="${hint} – anlegen">${text}</a>`;
+    if (id) return link(`/wiki/${id}`, own || title);
+    const hint = `Seite „${title}“ gibt es noch nicht`;
+    if (createUnder === undefined) return missing(own || title, hint);
+    return `<a class="wiki-missing" href="/wiki/neu?parent=${createUnder}&amp;titel=${encodeURIComponent(title)}" title="${esc(hint)} – anlegen">${text(own || title)}</a>`;
   });
 }
+const GONE = 'Gibt es nicht mehr, oder du darfst es nicht sehen';
 
 export interface TocEntry {
   id: string;
@@ -30,7 +55,7 @@ export interface TocEntry {
   depth: number;
 }
 
-const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n: string) => String.fromCharCode(Number(n)));
 const slug = (s: string) =>
   s
     .toLowerCase()
@@ -46,8 +71,7 @@ const slug = (s: string) =>
  * Renders Markdown and collects the headings (levels 1–3) for the table of contents.
  * Headings get anchors `abschnitt-…` (a prefix, so that they never clash with IDs of the app).
  */
-export function renderMarkdown(md: string, pages: { id: number; title: string }[], createUnder?: number): { html: string; toc: TocEntry[] } {
-  const titles = new Map(pages.map((p) => [p.title.toLowerCase(), p.id]));
+export function renderMarkdown(md: string, targets: LinkTargets): { html: string; toc: TocEntry[] } {
   const toc: TocEntry[] = [];
   const used = new Map<string, number>();
   const m = new Marked({
@@ -66,7 +90,7 @@ export function renderMarkdown(md: string, pages: { id: number; title: string }[
       },
     },
   });
-  const html = m.parse(wikiLinks(md, titles, createUnder), { async: false });
+  const html = m.parse(wikiLinks(md, targets), { async: false });
   return { html: DOMPurify.sanitize(html, SAFE), toc };
 }
 

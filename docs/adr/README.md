@@ -59,3 +59,4 @@ Records 1 to 26 were summarised from earlier notes when this repository was crea
 | [29](0029-a-first-password-without-the-old-one.md) | A password can be set without the old one right after signing in by mail | 2026-12-23 |
 | [30](0030-a-limited-key-reaches-only-its-selection.md) | A key with a selection of permissions reaches only that selection | 2026-12-23 |
 | [31](0031-who-may-do-what-after-the-review.md) | Who may do what: five rules tightened before the code became public | 2026-12-23 |
+| [32](0032-writing-the-wiki-on-the-page.md) | Writing the wiki on the page itself, with Markdown behind it | 2026-12-23 |

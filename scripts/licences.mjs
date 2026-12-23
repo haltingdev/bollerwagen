@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const target = join(root, 'web/public/licences.txt');
 const FILE = /^(licen[cs]e|copying|notice|unlicense|copyright)/i;
 
-/** For crates that name the MIT licence but bring no text */
+/** For libraries that name the MIT licence but bring no text */
 const mit = (holders) => `MIT License
 
 Copyright (c) ${holders}
@@ -57,11 +57,13 @@ function packages() {
   return Object.entries(lock)
     .filter(([path, p]) => path.includes('node_modules/') && !p.dev && !p.link && !p.optional && existsSync(join(root, path)))
     .map(([path, p]) => {
-      const { repository } = JSON.parse(readFileSync(join(root, path, 'package.json'), 'utf8'));
+      const { repository, author } = JSON.parse(readFileSync(join(root, path, 'package.json'), 'utf8'));
       const url = (typeof repository === 'string' ? repository : (repository?.url ?? '')).replace(/^git\+/, '');
       const own = texts(join(root, path));
-      if (!own.length) throw new Error(`${path}: no licence text`);
-      return { name: path.split('node_modules/').pop(), version: p.version, licence: p.license ?? '', url, texts: own };
+      const name = path.split('node_modules/').pop();
+      if (!own.length && p.license !== 'MIT') throw new Error(`${path}: no licence text (${p.license})`);
+      const holder = (typeof author === 'string' ? author : (author?.name ?? '')).replace(/ *[<(].*/, '') || `the authors of ${name}`;
+      return { name, version: p.version, licence: p.license ?? '', url, texts: own.length ? own : [mit(holder)] };
     });
 }
 

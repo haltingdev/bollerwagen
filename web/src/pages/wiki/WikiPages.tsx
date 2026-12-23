@@ -1,8 +1,8 @@
 /**
  * Wiki: page tree on the left, content on the right.
  *   /wiki                    start (tree, search, new top-level pages)
- *   /wiki/$id                read a page (sub-pages, comments)
- *   /wiki/$id/bearbeiten     edit with preview; conflicts on saving are shown
+ *   /wiki/$id                read a page (sub-pages, comments) and edit it in place (InlineEditor)
+ *   /wiki/$id/bearbeiten     form with Markdown, preview and a note on the change; conflicts on saving are shown
  *   /wiki/neu?parent=…       new page
  *   /wiki/$id/verlauf        compare and restore versions
  */
@@ -18,10 +18,16 @@ import { can, useUser } from '../../lib/auth';
 import { fmtDate } from '../../lib/dates';
 import { uploadFile } from '../../lib/files';
 import { relTime } from '../../lib/notifications';
-import { diffLines, renderMarkdown, type TocEntry } from './markdown';
+import { ConflictPanel, Diff } from './ConflictPanel';
+import { InlineEditor } from './InlineEditor';
+import { renderMarkdown, type TocEntry } from './markdown';
 import { MarkdownEditor, PickList, ToolButton, ToolPopover, type EditorApi } from './MarkdownEditor';
+import { useRecords } from './references';
+import type { RichHandle } from './RichEditor';
+import { RichField } from './RichField';
+import { STARTERS } from './starters';
 import { MediaPicker } from './WikiMedia';
-import { useWikiActions, useWikiPage, useWikiRevision, useWikiRevisions, useWikiTree, type WikiPage } from './queries';
+import { fetchWikiPage, useWikiActions, useWikiPage, useWikiRevision, useWikiRevisions, useWikiTree, type WikiPage } from './queries';
 
 // --- Frame with page tree ---
 
@@ -116,10 +122,11 @@ export function WikiStartPage() {
 const useId = () => Number((useParams({ strict: false }) as { id: string }).id);
 
 /** Rendered content; internal links go through the router */
-function Content({ body, createUnder, withToc = false }: { body: string; createUnder?: number; withToc?: boolean }) {
+function Content({ body, createUnder, withToc = false, onEdit }: { body: string; createUnder?: number; withToc?: boolean; onEdit?: (point: { x: number; y: number }) => void }) {
   const tree = useWikiTree();
   const router = useRouter();
-  const { html, toc } = useMemo(() => renderMarkdown(body, tree.data?.pages ?? [], createUnder), [body, tree.data, createUnder]);
+  const records = useRecords(body);
+  const { html, toc } = useMemo(() => renderMarkdown(body, { pages: tree.data?.pages ?? [], records, createUnder }), [body, tree.data, records, createUnder]);
   return (
     <>
       {withToc && toc.length >= 3 && <Toc entries={toc} />}
@@ -132,6 +139,10 @@ function Content({ body, createUnder, withToc = false }: { body: string; createU
           e.preventDefault();
           router.history.push(href);
         }
+        // a click into the text edits it there; selecting, links, images and folded parts keep what they do
+        if (!onEdit || a || (e.target as HTMLElement).closest('img, summary') || !getSelection()?.isCollapsed) return;
+        const box = e.currentTarget.getBoundingClientRect();
+        onEdit({ x: e.clientX - box.left, y: e.clientY - box.top });
       }}
       dangerouslySetInnerHTML={{ __html: html }}
     />
@@ -186,7 +197,15 @@ function Crumbs({ page }: { page: Pick<WikiPage, 'breadcrumb'> }) {
 
 export function WikiViewPage() {
   const id = useId();
+  // a new page starts anew, also with editing
+  return <View key={id} id={id} />;
+}
+
+function View({ id }: { id: number }) {
+  const search = useSearch({ strict: false }) as { bearbeiten?: boolean };
+  const navigate = useNavigate();
   const page = useWikiPage(id, true);
+  const [editing, setEditing] = useState<{ point?: { x: number; y: number } } | null>(search.bearbeiten ? { point: { x: 0, y: 0 } } : null);
   const [settings, setSettings] = useState(false);
   const p = page.data;
   return (
@@ -197,7 +216,7 @@ export function WikiViewPage() {
         <>
           <Crumbs page={p} />
           <PageHeader
-            title={p.title}
+            title={editing && p.canEdit ? 'Seite bearbeiten' : p.title}
             meta={
               <span className="inline-flex flex-wrap items-center gap-2">
                 Zuletzt geändert {relTime(p.updatedAt)}{p.updatedByName ? ` von ${p.updatedByName}` : ''}
@@ -205,11 +224,11 @@ export function WikiViewPage() {
               </span>
             }
           >
-            {p.canEdit && (
-              <Link to="/wiki/$id/bearbeiten" params={{ id: String(p.id) }} className="btn-primary">
+            {p.canEdit && !editing && (
+              <button type="button" className="btn-primary" onClick={() => setEditing({ point: { x: 0, y: 0 } })}>
                 <Pencil className="size-4" />
                 Bearbeiten
-              </Link>
+              </button>
             )}
             {p.canCreateChild && (
               <Link to="/wiki/neu" search={{ parent: p.id }} className="btn-secondary">
@@ -230,11 +249,29 @@ export function WikiViewPage() {
           </PageHeader>
 
           {settings && <SettingsPanel page={p} onClose={() => setSettings(false)} />}
-          <EditingNotice people={p.editingBy} />
+          <EditingNotice people={p.editingBy} self={!!editing} />
 
-          <article className="card px-6 py-7 sm:px-8">
-            {p.body.trim() ? <Content body={p.body} createUnder={p.canCreateChild ? p.id : undefined} withToc /> : <p className="text-sm text-slate-500">Diese Seite ist noch leer.</p>}
-          </article>
+          {editing && p.canEdit ? (
+            <>
+              <Presence page={p} />
+              <InlineEditor
+                page={p}
+                {...editing}
+                onDone={() => {
+                  setEditing(null);
+                  if (search.bearbeiten) void navigate({ to: '/wiki/$id', params: { id: String(p.id) }, replace: true });
+                }}
+              />
+            </>
+          ) : (
+            <article className="card px-6 py-7 sm:px-8">
+              {p.body.trim() ? (
+                <Content body={p.body} createUnder={p.canCreateChild ? p.id : undefined} withToc {...(p.canEdit ? { onEdit: (point: { x: number; y: number }) => setEditing({ point }) } : {})} />
+              ) : (
+                <p className="text-sm text-slate-500">Diese Seite ist noch leer.</p>
+              )}
+            </article>
+          )}
 
           {p.linkedFrom.length > 0 && (
             <section className="mt-8">
@@ -287,6 +324,7 @@ function SettingsPanel({ page, onClose }: { page: WikiPage; onClose: () => void 
   const [parentId, setParentId] = useState<number | null>(page.parentId);
   const [audience, setAudience] = useState<AudienceRule[]>(page.audience ?? []);
   const [editAudience, setEditAudience] = useState<AudienceRule[]>(page.editAudience ?? []);
+  const [isTemplate, setIsTemplate] = useState(page.isTemplate);
   // no page below itself
   const pages = tree.data?.pages ?? [];
   const below = (id: number): boolean => {
@@ -326,14 +364,18 @@ function SettingsPanel({ page, onClose }: { page: WikiPage; onClose: () => void 
       <AudiencePicker value={audience} onChange={setAudience} legend="Lesen dürfen" {...(page.parentId ? { emptyLabel: 'wie die übergeordnete Seite' } : {})} />
       <AudiencePicker value={editAudience} onChange={setEditAudience} legend="Bearbeiten dürfen" emptyLabel={page.parentId ? 'wie die übergeordnete Seite' : 'alle mit Wiki-Schreibrecht'} />
       <p className="text-xs text-slate-500">Unterseiten ohne eigene Einstellung übernehmen diese Rechte. Leitung und Vorstand können alle Seiten bearbeiten, die sie sehen.</p>
+      <label className="flex items-center gap-2 text-sm text-slate-700">
+        <input type="checkbox" className="accent-brand-600" checked={isTemplate} onChange={(e) => setIsTemplate(e.target.checked)} />
+        Als Vorlage für neue Seiten anbieten
+      </label>
       <div className="flex flex-wrap items-center gap-2">
-        <button className="btn-primary" disabled={settings.isPending} onClick={() => settings.mutate({ id: page.id, parentId, audience, editAudience }, { onSuccess: onClose })}>Speichern</button>
+        <button className="btn-primary" disabled={settings.isPending} onClick={() => settings.mutate({ id: page.id, parentId, audience, editAudience, isTemplate }, { onSuccess: onClose })}>Speichern</button>
         <button className="btn-ghost" onClick={onClose}>Abbrechen</button>
         <button
           className="link-danger ml-auto"
           disabled={remove.isPending || page.children.length > 0}
           title={page.children.length ? 'Erst die Unterseiten löschen oder verschieben' : undefined}
-          onClick={() => confirm(`„${page.title}“ mit allen Versionen und Kommentaren löschen?`) && remove.mutate(page.id, { onSuccess: () => void navigate({ to: page.parentId ? '/wiki/$id' : '/wiki', params: { id: String(page.parentId) } }) })}
+          onClick={() => confirm(`„${page.title}“ in den Papierkorb legen? Dort bleibt die Seite 30 Tage.`) && remove.mutate(page.id, { onSuccess: () => void navigate({ to: page.parentId ? '/wiki/$id' : '/wiki', params: { id: String(page.parentId) } }) })}
         >
           <Trash2 className="size-4" />
           Seite löschen
@@ -371,6 +413,66 @@ export function WikiNewPage() {
   );
 }
 
+/** Presence: reports editing every 20 s and signs off on leaving; gives other editors, and whether there is a newer version */
+function usePresence(page?: Pick<WikiPage, 'id' | 'version'>) {
+  const [others, setOthers] = useState<{ id: number; name: string }[]>([]);
+  const [newer, setNewer] = useState(false);
+  const { id, version } = page ?? {};
+  useEffect(() => {
+    if (id === undefined) return;
+    const ping = (active: boolean) =>
+      call(api.wiki[':id'].editing.$post({ param: { id: String(id) }, json: { active } }))
+        .then((r) => {
+          if (!active) return;
+          setOthers(r.editingBy);
+          setNewer(r.version > version!);
+        })
+        .catch(() => undefined);
+    void ping(true);
+    const t = setInterval(() => void ping(true), 20_000);
+    return () => {
+      clearInterval(t);
+      void ping(false);
+    };
+    // the version at the start: saving in place raises it all the time
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+  return { others, newer };
+}
+
+/** Reports editing in place; the page itself shows the others */
+function Presence({ page }: { page: WikiPage }) {
+  usePresence(page);
+  return null;
+}
+
+/** Templates to choose from: built in, and pages marked as one */
+function TemplatePicker({ onPick }: { onPick: (t: { title: string; body: string }) => void }) {
+  const tree = useWikiTree();
+  const [error, setError] = useState<unknown>(null);
+  const pages = (tree.data?.pages ?? []).filter((p) => p.isTemplate);
+  async function pick(value: string) {
+    setError(null);
+    const starter = STARTERS.find((s) => s.key === value);
+    try {
+      onPick(starter ?? (await fetchWikiPage(Number(value))));
+    } catch (e) {
+      setError(e);
+    }
+  }
+  return (
+    <div>
+      <label className="label" htmlFor="wiki-template">Mit Vorlage beginnen (optional)</label>
+      <select id="wiki-template" className="input w-auto" value="" onChange={(e) => void pick(e.target.value)}>
+        <option value="">Vorlage wählen</option>
+        {pages.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+        {STARTERS.map((s) => <option key={s.key} value={s.key}>{s.title}</option>)}
+      </select>
+      <ErrorText error={error} />
+    </div>
+  );
+}
+
 /** New page (`parent` set, or null for the top level) or edit an existing one */
 function Editor({ page, parent, initialTitle = '' }: { page?: WikiPage; parent?: WikiPage | null; initialTitle?: string }) {
   const navigate = useNavigate();
@@ -382,37 +484,26 @@ function Editor({ page, parent, initialTitle = '' }: { page?: WikiPage; parent?:
   const [base, setBase] = useState(page?.version ?? 0);
   const [conflict, setConflict] = useState<WikiPage | null>(null);
   const [preview, setPreview] = useState(false);
+  // an existing page is edited in place; who comes here wants Markdown
+  const [rich, setRich] = useState(!page);
+  const [round, setRound] = useState(0); // a new text from outside: start the rich editor again
+  const richApi = useRef<RichHandle | null>(null);
+  /** the text as it is now; the rich editor reports changes a moment later */
+  const bodyNow = () => (rich ? (richApi.current?.getMarkdown() ?? body) : body);
   const [uploading, setUploading] = useState(false);
   const editorApi = useRef<EditorApi | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const docs = useQuery({ queryKey: ['documents', 'list', 'all'], queryFn: () => call(api.documents.$get({ query: { q: ' ' } })), staleTime: 60_000 });
   const pages = tree.data?.pages ?? [];
 
-  // presence: report editing every 20 s, sign off on leaving; shows other editors and newer versions
-  const [others, setOthers] = useState<{ id: number; name: string }[]>([]);
-  const [newer, setNewer] = useState(false);
-  useEffect(() => {
-    if (!page) return;
-    const ping = (active: boolean) =>
-      call(api.wiki[':id'].editing.$post({ param: { id: String(page.id) }, json: { active } }))
-        .then((r) => {
-          if (!active) return;
-          setOthers(r.editingBy);
-          setNewer(r.version > page.version);
-        })
-        .catch(() => undefined);
-    void ping(true);
-    const t = setInterval(() => void ping(true), 20_000);
-    return () => {
-      clearInterval(t);
-      void ping(false);
-    };
-  }, [page]);
+  const { others, newer } = usePresence(page);
 
   async function submit() {
+    const text = bodyNow();
+    setBody(text);
     if (page) {
       save.mutate(
-        { id: page.id, title, body, baseVersion: base, summary: summary || null },
+        { id: page.id, title, body: text, baseVersion: base, summary: summary || null },
         {
           onSuccess: (p) => void navigate({ to: '/wiki/$id', params: { id: String(p.id) } }),
           onError: async (e) => {
@@ -420,9 +511,19 @@ function Editor({ page, parent, initialTitle = '' }: { page?: WikiPage; parent?:
           },
         },
       );
-    } else {
-      create.mutate({ parentId: parent?.id ?? null, title, body }, { onSuccess: (p) => void navigate({ to: '/wiki/$id', params: { id: String(p.id) } }) });
+      return;
     }
+    create.mutate(
+      { parentId: parent?.id ?? null, title, body: text },
+      {
+        onSuccess: async (p) => {
+          // images that came with a template belong to its page: readers of the new page need them here
+          const images = new Set([...text.matchAll(/\/api\/files\/(\d+)/g)].map((m) => Number(m[1])));
+          await Promise.allSettled([...images].map((fileId) => addImage.mutateAsync({ id: p.id, fileId })));
+          void navigate({ to: '/wiki/$id', params: { id: String(p.id) } });
+        },
+      },
+    );
   }
 
   async function onImage(f: File | undefined) {
@@ -450,35 +551,22 @@ function Editor({ page, parent, initialTitle = '' }: { page?: WikiPage; parent?:
         </p>
       )}
       {conflict && (
-        <section className="card mb-6 border-warning-line">
-          <h2 className="section-title mb-1">Inzwischen geändert</h2>
-          <p className="mb-4 text-sm text-slate-600">
-            {conflict.updatedByName ?? 'Jemand'} hat die Seite {relTime(conflict.updatedAt)} gespeichert (Version {conflict.version}). Unten: was deine Fassung gegenüber dieser Version ändert.
-          </p>
-          <Diff from={conflict.body} to={body} />
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button
-              className="btn-primary"
-              onClick={() => {
-                setBase(conflict.version);
-                setConflict(null);
-              }}
-            >
-              Meine Fassung behalten und erneut speichern
-            </button>
-            <button
-              className="btn-ghost"
-              onClick={() => {
-                setTitle(conflict.title);
-                setBody(conflict.body);
-                setBase(conflict.version);
-                setConflict(null);
-              }}
-            >
-              Meine Änderungen verwerfen
-            </button>
-          </div>
-        </section>
+        <ConflictPanel
+          conflict={conflict}
+          body={bodyNow()}
+          keepLabel="Meine Fassung behalten und erneut speichern"
+          onKeep={() => {
+            setBase(conflict.version);
+            setConflict(null);
+          }}
+          onDiscard={() => {
+            setTitle(conflict.title);
+            setBody(conflict.body);
+            setRound((n) => n + 1);
+            setBase(conflict.version);
+            setConflict(null);
+          }}
+        />
       )}
 
       <form
@@ -493,6 +581,35 @@ function Editor({ page, parent, initialTitle = '' }: { page?: WikiPage; parent?:
           <input id="wiki-title" className="input h-10 text-base" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
         </div>
 
+        {!page && (
+          <TemplatePicker
+            onPick={(t) => {
+              if (bodyNow().trim() && !confirm('Den bisherigen Text durch die Vorlage ersetzen?')) return;
+              setTitle((old) => old || t.title);
+              setBody(t.body);
+              setRound((n) => n + 1);
+            }}
+          />
+        )}
+
+        <div className="flex justify-end">
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => {
+              setBody(bodyNow());
+              setPreview(false);
+              setRich(!rich);
+            }}
+          >
+            {rich ? 'Als Markdown bearbeiten' : 'Zurück zum Editor'}
+          </button>
+        </div>
+        {rich ? (
+          <div className="card px-6 py-5">
+            <RichField key={round} initial={body} onChange={() => undefined} onSave={() => void submit()} onReady={(h) => (richApi.current = h)} {...(page ? { pageId: page.id } : {})} />
+          </div>
+        ) : (
         <MarkdownEditor
           value={body}
           onChange={setBody}
@@ -558,6 +675,7 @@ function Editor({ page, parent, initialTitle = '' }: { page?: WikiPage; parent?:
             );
           }}
         />
+        )}
         {!page && <p className="text-xs text-slate-500">Bilder kannst du nach dem ersten Speichern einfügen.</p>}
 
         <div className="flex flex-wrap items-end gap-3">
@@ -577,21 +695,6 @@ function Editor({ page, parent, initialTitle = '' }: { page?: WikiPage; parent?:
 }
 
 // --- History ---
-
-function Diff({ from, to }: { from: string; to: string }) {
-  const lines = useMemo(() => diffLines(from, to), [from, to]);
-  if (!lines.some((l) => l.kind !== 'same')) return <p className="text-sm text-slate-500">Keine Unterschiede im Text.</p>;
-  return (
-    <pre className="max-h-[28rem] overflow-auto rounded-lg border border-slate-200 bg-slate-50 py-2 font-mono text-xs leading-relaxed">
-      {lines.map((l, i) => (
-        <div key={i} className={`px-3 whitespace-pre-wrap ${l.kind === 'add' ? 'bg-success-soft text-success-strong' : l.kind === 'del' ? 'bg-danger-soft text-danger-strong line-through decoration-rose-300' : 'text-slate-600'}`}>
-          <span className="mr-2 inline-block w-3 text-slate-400 select-none">{l.kind === 'add' ? '+' : l.kind === 'del' ? '−' : ' '}</span>
-          {l.text || ' '}
-        </div>
-      ))}
-    </pre>
-  );
-}
 
 export function WikiHistoryPage() {
   const id = useId();

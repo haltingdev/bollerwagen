@@ -18,6 +18,9 @@ export const wikiPages = sqliteTable(
     createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
     updatedBy: integer('updated_by').references(() => users.id, { onDelete: 'set null' }),
     updatedAt: text('updated_at'),
+    isTemplate: integer('is_template', { mode: 'boolean' }).notNull().default(false),
+    deletedAt: text('deleted_at'),
+    deletedBy: integer('deleted_by').references(() => users.id, { onDelete: 'set null' }),
   },
   (t) => [index('wiki_pages_parent_idx').on(t.parentId)],
 );

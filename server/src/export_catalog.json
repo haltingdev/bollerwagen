@@ -1091,7 +1091,10 @@
             "created_by",
             "created_at",
             "updated_by",
-            "updated_at"
+            "updated_at",
+            "is_template:boolean",
+            "deleted_at",
+            "deleted_by"
           ],
           "omitted": []
         },

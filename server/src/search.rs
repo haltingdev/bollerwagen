@@ -176,6 +176,12 @@ async fn hits(db: &SqlitePool, kind: &str, me: &SessionUser, terms: &Terms<'_>, 
     }
 }
 
+/// Entries by their ids, only those the person may see: for links from other areas. Only for kinds whose `hits` do not
+/// look at the search words.
+pub async fn records(db: &SqlitePool, kind: &str, me: &SessionUser, ids: &HashSet<i64>) -> Result<Vec<Hit>, sqlx::Error> {
+    hits(db, kind, me, &Terms { text: "", words: &[], fuzzy: false }, ids).await
+}
+
 // --- Text -------------------------------------------------------------------------------
 
 /// Lower case, ß → ss, letters with accents and umlauts to their base letter (müller ≙ muller)

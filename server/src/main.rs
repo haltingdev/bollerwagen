@@ -143,6 +143,8 @@ pub struct AppState {
     test_subjects: Option<Arc<subjects::TestSubjects>>,
     /// who is editing which wiki page right now
     wiki_editors: Arc<wiki::Editors>,
+    /// wiki pages saved automatically whose watchers are told once editing has settled
+    wiki_unsettled: Arc<wiki::Unsettled>,
     /// public job applications per IP
     job_applications: Arc<applicants::Limiter>,
     /// The same for applications of families
@@ -426,6 +428,10 @@ fn router(state: AppState, test_api: bool, static_dir: Option<&std::path::Path>)
         .route("/wiki", get(wiki::list).post(wiki::create))
         .route("/wiki/media", get(wiki::media))
         .route("/wiki/media/{fileId}", axum::routing::delete(wiki::delete_media))
+        .route("/wiki/link-labels", post(wiki::link_labels))
+        .route("/wiki/trash", get(wiki::trash))
+        .route("/wiki/trash/{id}", axum::routing::delete(wiki::delete_from_trash))
+        .route("/wiki/trash/{id}/restore", post(wiki::restore_from_trash))
         .route("/wiki/{id}", get(wiki::get).put(wiki::update).delete(wiki::delete))
         .route("/wiki/{id}/editing", post(wiki::editing))
         .route("/wiki/{id}/settings", axum::routing::patch(wiki::update_settings))
@@ -705,6 +711,7 @@ async fn main() {
         bus: tokio::sync::broadcast::channel(256).0,
         test_subjects: test_api.then(Arc::default),
         wiki_editors: Arc::default(),
+        wiki_unsettled: Arc::default(),
         job_applications: Arc::default(),
         admissions: Arc::default(),
         oauth_registrations: Arc::default(),
@@ -896,6 +903,17 @@ async fn main() {
         }
     }));
     let st = state.clone();
+    jobs.push(Job::new("Settled wiki pages", Duration::from_secs(60), move || {
+        let st = st.clone();
+        async move { wiki::notify_settled(&st, &st.db().await, wiki::SETTLED).await.map_err(|e| format!("{e:?}").into()) }
+    }));
+    // also while the module is switched off: the period keeps applying
+    let st = state.clone();
+    jobs.push(Job::new("Wiki trash", Duration::from_secs(24 * 3600), move || {
+        let st = st.clone();
+        async move { wiki::empty_trash(&st.db().await, dates::today()).await.map(|_| ()).map_err(Into::into) }
+    }));
+    let st = state.clone();
     jobs.push(Job::new("Session clean-up", Duration::from_secs(6 * 3600), move || {
         let st = st.clone();
         async move { auth::prune(&st.db().await, now_ms()).await.map(|_| ()).map_err(Into::into) }
@@ -956,6 +974,7 @@ async fn main() {
     tracing::info!(%addr, test_api, "Server is running");
     let pool = state.pool.clone();
     let shutdown = state.shutdown.clone();
+    let state_for_stop = state.clone();
     let outbox_for_stop = state.outbox.clone();
     let push_for_stop = state.push.clone();
     let webhooks_for_stop = state.webhooks.clone();
@@ -989,6 +1008,10 @@ async fn main() {
     fundament_core::serve(listener, router(state, test_api, static_dir.as_deref()), shutdown, drain).await.expect("server");
     // no new runs, wait for running ones, release the lease: then the next process takes over at once
     scheduler.stop(timeout / 2).await;
+    // who watches a wiki page still hears about the last automatic saves
+    if let Err(e) = wiki::notify_settled(&state_for_stop, &state_for_stop.db().await, Duration::ZERO).await {
+        tracing::warn!("Wiki changes not notified: {e:?}");
+    }
     // mails and webhooks that are being sent may still finish
     for _ in 0..100 {
         if !outbox_for_stop.busy() && !webhooks_for_stop.busy() {

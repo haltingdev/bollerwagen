@@ -24,12 +24,8 @@ Open work on the app, not in order of priority. Finished items are removed. Deci
 
 ## Wiki
 
-- [ ] Edit on the page itself with a rich editor. Markdown stays the stored format; candidate: Milkdown Crepe (MIT). It has to keep images and links to documents, and work with a screen reader.
-- [ ] Search while typing `[[` to link pages.
-- [ ] Save automatically: one version per ten minutes, notify watchers only when editing has settled.
-- [ ] Add, move and rename pages in the tree.
-- [ ] Templates, and a trash that keeps pages for 30 days.
-- [ ] Links to tasks, events and documents that show only what the reader may see.
+- [ ] Go through writing a page with a screen reader (VoiceOver, NVDA).
+- [ ] Move or delete an area together with its subpages.
 - [ ] Decide on links for people without an account.
 
 ## Children, families, guardians

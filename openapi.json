@@ -26361,6 +26361,9 @@
                   },
                   "editAudience": {
                     "$ref": "#/components/schemas/PostAnnouncementsIdAckAudience"
+                  },
+                  "isTemplate": {
+                    "type": "boolean"
                   }
                 },
                 "additionalProperties": false
@@ -26475,6 +26478,9 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "autosave": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -26635,6 +26641,191 @@
         }
       }
     },
+    "/wiki/link-labels": {
+      "post": {
+        "operationId": "postWikiLinkLabels",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "links": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "links"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "target": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "link": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "target",
+                      "title",
+                      "link"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "x-status": "any"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/wiki/trash": {
+      "get": {
+        "operationId": "getWikiTrash",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "parentTitle": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "deletedAt": {
+                        "type": "string"
+                      },
+                      "deletedByName": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "keptUntil": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "parentTitle",
+                      "deletedAt",
+                      "deletedByName",
+                      "keptUntil"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "x-status": "any"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/wiki/trash/{id}": {
+      "delete": {
+        "operationId": "deleteWikiTrashId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "x-format": "body"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/wiki/trash/{id}/restore": {
+      "post": {
+        "operationId": "postWikiTrashIdRestore",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostWikiIdMove"
+                }
+              }
+            },
+            "x-status": "any"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/wiki": {
       "get": {
         "operationId": "getWiki",
@@ -26678,6 +26869,12 @@
                           },
                           "restricted": {
                             "type": "boolean"
+                          },
+                          "isTemplate": {
+                            "type": "boolean"
+                          },
+                          "canEdit": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -26686,7 +26883,9 @@
                           "title",
                           "sortOrder",
                           "updatedAt",
-                          "restricted"
+                          "restricted",
+                          "isTemplate",
+                          "canEdit"
                         ],
                         "additionalProperties": false
                       }
@@ -30232,6 +30431,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "isTemplate": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -30255,7 +30457,8 @@
           "canManage",
           "canCreateChild",
           "editingBy",
-          "linkedFrom"
+          "linkedFrom",
+          "isTemplate"
         ],
         "additionalProperties": false
       },
