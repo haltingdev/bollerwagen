@@ -2,15 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { api, call, type AudienceRule, type EventDetail } from '../../api';
-import { AudiencePicker, Chip } from '../../components/AudiencePicker';
+import { AudiencePicker, Chip, teamAudience } from '../../components/AudiencePicker';
 import { CardHeader, ErrorText } from '../../components/ui';
 import { can, useUser } from '../../lib/auth';
 import { GROUP_COLOR, useGroups } from '../../lib/groups';
 import { useEventTags, type EventInput } from './queries';
 import { Tag } from 'lucide-react';
-
-/** Default for the team: colleagues and the families of the selected groups */
-const teamDefault = (groupIds: number[]): AudienceRule[] => [{ kind: 'rolle', roleKey: 'mitarbeiter' }, ...groupIds.map((groupId) => ({ kind: 'gruppe_familien' as const, groupId }))];
 
 export function EventForm({
   initial,
@@ -30,6 +27,8 @@ export function EventForm({
   const me = useUser();
   const manage = can(me, 'events.manage');
   const groups = useGroups();
+  // without events.manage only for the own groups, so a new event starts with them
+  const startGroups = manage ? [] : me.teamGroupIds;
   // people for meetings/accompaniment (only available to lead/board)
   const staff = useQuery({ queryKey: ['vacation', 'staff'], queryFn: () => call(api.vacation.staff.$get()), enabled: manage });
 
@@ -43,8 +42,8 @@ export function EventForm({
     endTime: initial?.endTime ?? '',
     location: initial?.location ?? '',
     description: initial?.description ?? '',
-    audience: initial ? (initial.audience ?? []) : ([] as AudienceRule[]),
-    groupIds: initial?.groupIds ?? ([] as number[]),
+    audience: initial ? (initial.audience ?? []) : manage ? ([] as AudienceRule[]) : teamAudience(startGroups),
+    groupIds: initial?.groupIds ?? startGroups,
     participantIds: initial?.participantIds ?? ([] as number[]),
     tags: initial?.tags ?? ([] as string[]),
     repeat: initial?.repeat ?? 'none',
@@ -54,7 +53,7 @@ export function EventForm({
   const isPrivate = v.isPrivate;
   // team: the audience follows the groups until it is changed by hand
   const [audienceTouched, setAudienceTouched] = useState(!!initial);
-  const setGroups = (groupIds: number[]) => setV({ ...v, groupIds, audience: !manage && !audienceTouched ? teamDefault(groupIds) : v.audience });
+  const setGroups = (groupIds: number[]) => setV({ ...v, groupIds, audience: !manage && !audienceTouched ? teamAudience(groupIds) : v.audience });
 
   return (
     <form
@@ -135,18 +134,20 @@ export function EventForm({
           <fieldset>
             <legend className="label">Betrifft Gruppen {manage ? '(leer = ganze Kita)' : '(eigene Gruppe wählen)'}</legend>
             <div className="flex flex-wrap gap-2">
-              {groups.data?.map((g) => (
+              {groups.data?.filter((g) => manage || me.teamGroupIds.includes(g.id) || v.groupIds.includes(g.id)).map((g) => (
                 <Chip key={g.id} active={v.groupIds.includes(g.id)} onClick={() => setGroups(toggle(v.groupIds, g.id))}>
                   <span className={`size-2 rounded-full ${GROUP_COLOR[g.color].dot}`} />
                   {g.name}
                 </Chip>
               ))}
             </div>
+            {!manage && me.teamGroupIds.length === 0 && (
+              <p className="text-xs text-slate-500">Du bist noch keiner Gruppe zugeordnet. Termine kannst du nur für deine eigenen Gruppen anlegen.</p>
+            )}
           </fieldset>
           <AudiencePicker
             value={v.audience}
-            groupIds={manage ? undefined : v.groupIds}
-            rolesAllowed={manage}
+            {...(manage ? {} : { ownGroupIds: me.teamGroupIds, emptyLabel: 'sichtbar für das Team und die Familien der gewählten Gruppen' })}
             onChange={(audience) => {
               setAudienceTouched(true);
               setV({ ...v, audience });
@@ -193,7 +194,7 @@ export function EventForm({
       </div>
 
       <div className="flex gap-2">
-        <button className="btn-primary" disabled={saving}>Speichern</button>
+        <button className="btn-primary" disabled={saving || (!manage && v.groupIds.length === 0)}>Speichern</button>
         <button type="button" className="btn-secondary" onClick={onCancel}>Abbrechen</button>
       </div>
       <ErrorText error={error} />

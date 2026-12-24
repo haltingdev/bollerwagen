@@ -6,7 +6,6 @@ Open work on the app, not in order of priority. Finished items are removed. Deci
 
 - [ ] Write new passwords in the stronger format: `Format::V2` in `auth.rs`, one release after 0.6 of `fundament` is in use everywhere.
 - [ ] Check the boundaries between areas of the web app automatically.
-- [ ] After a step back, one staffing flag of several that was removed comes back; only the removal of all is repeated.
 
 ## Licence and operation
 
@@ -77,7 +76,6 @@ Open work on the app, not in order of priority. Finished items are removed. Deci
 
 ## Interface
 
-- [ ] The forms for events and announcements start with an audience that educators without a leading role may not use, and saving is refused. Offer only what they may choose.
 - [ ] Go through the app with a screen reader.
 - [ ] Tooltips on touch screens.
 - [ ] Highlight the matching part in search results.

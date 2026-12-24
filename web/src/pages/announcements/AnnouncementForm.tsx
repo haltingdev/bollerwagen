@@ -1,7 +1,7 @@
 import { Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import type { AnnouncementDetail } from '../../api';
-import { AudiencePicker } from '../../components/AudiencePicker';
+import { AudiencePicker, teamAudience } from '../../components/AudiencePicker';
 import { CardHeader, ErrorText } from '../../components/ui';
 import { can, useUser } from '../../lib/auth';
 import type { AnnouncementInput } from './queries';
@@ -13,7 +13,7 @@ export function AnnouncementForm({ initial, saving, error, onSave, onCancel }: {
   const [v, setV] = useState({
     title: initial?.title ?? '',
     body: initial?.body ?? '',
-    audience: initial?.audience ?? [],
+    audience: initial ? (initial.audience ?? []) : send ? [] : teamAudience(me.teamGroupIds),
     requiresAck: initial?.requiresAck ?? false,
     pinned: initial?.pinned ?? false,
     allowComments: initial?.allowComments ?? false,
@@ -44,7 +44,7 @@ export function AnnouncementForm({ initial, saving, error, onSave, onCancel }: {
         <textarea id="an-body" className="input h-auto min-h-36 py-2" required value={v.body} onChange={(e) => setV({ ...v, body: e.target.value })} />
       </div>
       <div className="border-t border-slate-100 pt-4">
-        <AudiencePicker value={v.audience} onChange={(audience) => setV({ ...v, audience })} rolesAllowed={send} />
+        <AudiencePicker value={v.audience} onChange={(audience) => setV({ ...v, audience })} {...(send ? {} : { ownGroupIds: me.teamGroupIds, emptyLabel: 'bitte mindestens einen Empfängerkreis wählen' })} />
         {!send && <p className="mt-1 text-xs text-slate-500">Du kannst an das Team und an die Familien deiner Gruppen schreiben.</p>}
       </div>
       <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-100 pt-4 text-sm text-slate-700">

@@ -239,14 +239,13 @@ async function actions() {
   const page = await openPage(await context(who));
   const writes = {};
   const missed = [];
-  /** Refused input is fine, the texts are made up: 400, 409, and 403 where it depends on whom an entry is for.
-      Apart from that, what the interface offers must exist and be allowed. */
-  const refusable = ['POST /events 403', 'POST /announcements 403']; // educators only for the team and their own groups
+  /** Refused input is fine, the texts are made up: 400 and 409. Apart from that, what the interface offers must exist
+      and be allowed. */
   const check = async (label) => {
     const { problems, calls } = await take(page);
     for (const c of calls) {
       if (!c.name.startsWith('GET ')) (writes[c.name] ??= new Set()).add(c.status);
-      if (c.status > 400 && c.status !== 409 && c.status < 500 && !refusable.includes(`${c.name} ${c.status}`)) problems.push(`${c.status} from ${c.name}`);
+      if (c.status > 400 && c.status !== 409 && c.status < 500) problems.push(`${c.status} from ${c.name}`);
     }
     report(label, problems);
   };

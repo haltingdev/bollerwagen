@@ -3439,6 +3439,13 @@
                     "isService": {
                       "type": "boolean"
                     },
+                    "teamGroupIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "description": "Active groups the person works in."
+                    },
                     "passwordWithoutCurrent": {
                       "type": "boolean",
                       "description": "Only right after signing in with a link or code from a mail: the password can be set without the current one."
@@ -3449,7 +3456,8 @@
                     "email",
                     "name",
                     "roles",
-                    "permissions"
+                    "permissions",
+                    "teamGroupIds"
                   ],
                   "additionalProperties": false
                 }

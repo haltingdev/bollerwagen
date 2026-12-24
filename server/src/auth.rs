@@ -307,10 +307,19 @@ pub async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Result
     Ok(res)
 }
 
-/// GET /api/auth/me
+/// GET /api/auth/me – with the active groups the person works in, for which staff may write events and announcements
 pub async fn me(State(state): State<AppState>, headers: HeaderMap) -> Result<Json<Value>, ApiError> {
     let db = state.db().await;
-    let mut me = require_user(&state, &db, &headers).await?.to_json();
+    let user = require_user(&state, &db, &headers).await?;
+    let mut me = user.to_json();
+    let groups: Vec<i64> = sqlx::query_scalar(
+        "SELECT DISTINCT s.group_id FROM staff_groups s JOIN groups g ON g.id = s.group_id
+         WHERE s.user_id = ? AND g.archived_at IS NULL ORDER BY s.group_id",
+    )
+    .bind(user.id)
+    .fetch_all(&db)
+    .await?;
+    me["teamGroupIds"] = json!(groups);
     if fresh_from_link(&state, &headers).is_some() {
         me["passwordWithoutCurrent"] = json!(true);
     }

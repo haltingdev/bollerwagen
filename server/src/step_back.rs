@@ -185,11 +185,13 @@ enum When {
     SwitchedOff,
     /// empty or 0 here, set in the newer state (a date like `revoked_at`)
     Set,
+    /// a list as JSON: entries that the newer state no longer has are taken out, the others stay
+    Removed,
     /// any other value in the newer state; not when undoing, where the newer state may have the older value
     Changed,
 }
 
-use When::{Changed, Emptied, Set, SwitchedOff};
+use When::{Changed, Emptied, Removed, Set, SwitchedOff};
 
 /// Fields that take the value of the newer state again: table, when, field, further fields that go with it
 const FIELDS: &[(&str, When, &str, &[&str])] = &[
@@ -229,7 +231,7 @@ const FIELDS: &[(&str, When, &str, &[&str])] = &[
     ("reviews", Set, "answers_deleted_at", &[]),
     ("staff_onboarding_items", Emptied, "note", &[]),
     ("children", SwitchedOff, "integration_status", &[]),
-    ("children", Emptied, "staffing_flags", &[]),
+    ("children", Removed, "staffing_flags", &[]),
     ("documents", Set, "sensitive", &[]),
     ("documents", SwitchedOff, "guardian_visible", &[]),
     ("comments", Set, "deleted_at", &[]),
@@ -250,7 +252,8 @@ const FIELDS: &[(&str, When, &str, &[&str])] = &[
     ("oauth_codes", Set, "used_at", &[]),
 ];
 
-/// What existed at the moment of a step: keys per table, and per `table.field` those whose field was filled
+/// What existed at the moment of a step: keys per table, and per `table.field` those whose field was filled; for a list
+/// one key per entry, see [`entry_key`]
 type Known = BTreeMap<String, Vec<String>>;
 
 /// How the newer state is related to this one
@@ -510,13 +513,22 @@ fn same_row(table: &str, keys: &[String]) -> String {
     keys.iter().map(|k| format!("newer.{table}.{k} = main.{table}.{k}")).collect::<Vec<_>>().join(" AND ")
 }
 
+/// The entries of a list as JSON, as a table; what can't be read counts as empty
+fn entries(schema: &str, table: &str, field: &str) -> String {
+    format!("json_each(iif(json_valid({schema}.{table}.{field}), {schema}.{table}.{field}, '[]'))")
+}
+
+/// The primary key followed by the `entry` of a list
+fn entry_key(table: &str, keys: &[String]) -> String {
+    format!("json_insert({}, '$[#]', entry.value)", key_of("main", table, keys))
+}
+
 fn filled(schema: &str, table: &str, when: When, field: &str) -> String {
     match when {
         SwitchedOff => format!("{schema}.{table}.{field} = 1"),
         // a date, or a switch that is on
         Set => format!("coalesce({schema}.{table}.{field}, 0) NOT IN (0, '')"),
-        // a list as JSON is empty as `[]`
-        _ => format!("coalesce({schema}.{table}.{field}, '') NOT IN ('', '[]')"),
+        _ => format!("coalesce({schema}.{table}.{field}, '') != ''"),
     }
 }
 
@@ -536,8 +548,12 @@ async fn known(c: &mut SqliteConnection) -> Result<Known, sqlx::Error> {
         out.insert(table.into(), rows);
     }
     for (table, when, field, _) in FIELDS.iter().filter(|f| f.1 != Changed && !BOTH_ONLY.contains(&f.0)) {
-        let key = key_of("main", table, &key_columns(c, table).await?);
-        let sql = format!("SELECT {key} FROM main.{table} WHERE {}", filled("main", table, *when, field));
+        let keys = key_columns(c, table).await?;
+        let sql = if *when == Removed {
+            format!("SELECT {} FROM main.{table}, {} entry", entry_key(table, &keys), entries("main", table, field))
+        } else {
+            format!("SELECT {} FROM main.{table} WHERE {}", key_of("main", table, &keys), filled("main", table, *when, field))
+        };
         out.insert(format!("{table}.{field}"), sqlx::query_scalar(AssertSqlSafe(sql)).fetch_all(&mut *c).await?);
     }
     Ok(out)
@@ -659,10 +675,27 @@ async fn compare(c: &mut SqliteConnection, limit: Option<&Known>) -> Result<(u64
             continue;
         }
         let keys = key_columns(c, table).await?;
+        if *when == Removed {
+            let (here, there) = (entries("main", table, field), entries("newer", table, field));
+            let gone = format!(
+                "(entry.value NOT IN (SELECT value FROM {there})
+                  AND (?1 IS NULL OR {} IN (SELECT value FROM json_each(?1))))",
+                entry_key(table, &keys),
+            );
+            let statement = format!(
+                "UPDATE main.{table} SET {field} = (SELECT json_group_array(entry.value) FROM {here} entry WHERE NOT {gone})
+                 FROM newer.{table} WHERE {} AND EXISTS (SELECT 1 FROM {here} entry WHERE {gone})",
+                same_row(table, &keys),
+            );
+            fields +=
+                sqlx::query(AssertSqlSafe(statement)).bind(known(&format!("{table}.{field}"))).execute(&mut *c).await?.rows_affected();
+            continue;
+        }
         let (here, there) = (filled("main", table, *when, field), filled("newer", table, *when, field));
         let changed = match when {
             Emptied | SwitchedOff => format!("{here} AND NOT ({there})"),
             Set => format!("NOT ({here}) AND {there}"),
+            Removed => unreachable!("handled above"),
             Changed => format!("main.{table}.{field} IS NOT newer.{table}.{field}"),
         };
         // Undoing: the field was filled at the common moment, or for a date, it wasn't set yet
@@ -877,7 +910,8 @@ mod tests {
              INSERT INTO sessions VALUES ('s1',1,9999999999),('s3',3,9999999999);
              INSERT INTO mail_outbox (id, to_address, subject, body, next_attempt_at) VALUES (1,'b@x.invalid','s','b','2026-01-01'),(2,'a@x.invalid','s','b','2026-01-01');
              INSERT INTO audit_log (at, action, entity_type, summary) VALUES ('2026-01-01','a','b','before');
-             UPDATE children SET staffing_flags = '[\"integration\"]' WHERE id IN (1, 3);
+             UPDATE children SET staffing_flags = '[\"integration_high\"]' WHERE id = 1;
+             UPDATE children SET staffing_flags = '[\"integration_high\",\"berlinpass\",\"language_voucher\"]' WHERE id = 3;
              INSERT INTO notifications (id, user_id, category, kind, title, link) VALUES (1,1,'c','k','about K2','/kinder/2'),(2,1,'c','k','about K1','/kinder/1?tab=x'),(3,1,'c','k','elsewhere','/aufgaben');",
         )
         .await;
@@ -898,6 +932,7 @@ mod tests {
              DELETE FROM child_guardians WHERE child_id = 1;
              DELETE FROM sessions WHERE id = 's3';
              UPDATE children SET allergies = NULL, staffing_flags = '[]' WHERE id = 1;
+             UPDATE children SET staffing_flags = '[\"language_voucher\",\"new\",\"integration_high\"]' WHERE id = 3;
              DELETE FROM notifications WHERE id = 1;
              UPDATE child_consents SET granted = 0, changed_at = '2026-02-02';
              UPDATE users SET active = 0, deactivated_at = '2026-02-02' WHERE id = 4;
@@ -935,7 +970,12 @@ mod tests {
         assert_eq!(one(db, "SELECT group_concat(id) FROM sessions").await, "s1");
         assert_eq!(one(db, "SELECT allergies FROM children WHERE id = 1").await, "NULL");
         assert_eq!(one(db, "SELECT care_notes FROM children WHERE id = 1").await, "Spray");
-        assert_eq!(one(db, "SELECT group_concat(staffing_flags, ' ') FROM children").await, "[] [\"integration\"]");
+        assert_eq!(one(db, "SELECT staffing_flags FROM children WHERE id = 1").await, "[]");
+        assert_eq!(
+            one(db, "SELECT staffing_flags FROM children WHERE id = 3").await,
+            r#"["integration_high","language_voucher"]"#,
+            "one of several removed: gone; added since: not taken over"
+        );
         assert_eq!(list(db, "notifications").await, "2,3", "about a child that is gone again: gone");
         assert_eq!(one(db, "SELECT allergies FROM children WHERE id = 3").await, "Milch");
         assert_eq!(one(db, "SELECT granted || changed_at FROM child_consents").await, "02026-02-02");
@@ -1046,7 +1086,7 @@ mod tests {
             &db,
             "INSERT INTO children (first_name, last_name) VALUES ('K4','another one');
              DELETE FROM children WHERE id = 1;
-             UPDATE children SET allergies = NULL WHERE id = 3;
+             UPDATE children SET allergies = NULL, staffing_flags = '[\"language_voucher\"]' WHERE id = 3;
              INSERT INTO audit_log (at, action, entity_type, summary) VALUES ('2026-04-04','e','e','in the earlier state');",
         )
         .await;
@@ -1061,6 +1101,11 @@ mod tests {
         assert_eq!(one(&db, "SELECT last_name || allergies FROM children WHERE id = 4").await, "newEi");
         assert_eq!(one(&db, "SELECT care_notes FROM children WHERE id = 3").await, "since");
         assert_eq!(one(&db, "SELECT allergies FROM children WHERE id = 3").await, "NULL");
+        assert_eq!(
+            one(&db, "SELECT staffing_flags FROM children WHERE id = 3").await,
+            r#"["language_voucher","new"]"#,
+            "removed in the earlier state: gone; added in between: there"
+        );
         assert_eq!(one(&db, "SELECT password_hash FROM users WHERE id = 1").await, "new", "not the older password");
         assert_eq!(list(&db, "users").await, "1,3,4");
         assert_eq!(list(&db, "mail_outbox").await, "1,2,3", "still waiting");

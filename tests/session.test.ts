@@ -62,7 +62,7 @@ describe('Sign-in and session', () => {
     for (const who of ['vorstand', 'anna', 'eb', 'admin'] as const) {
       const me = await (await (await t.as(`${who}@test.local`)).get('/auth/me')).json();
       const u = t.users[who];
-      expect({ ...me, permissions: me.permissions.sort() }).toEqual({ id: u.id, email: u.email, name: u.name, roles: u.roles, permissions: defaultPermissions(u.roles) });
+      expect({ ...me, permissions: me.permissions.sort() }).toEqual({ id: u.id, email: u.email, name: u.name, roles: u.roles, permissions: defaultPermissions(u.roles), teamGroupIds: [] });
     }
   });
 
