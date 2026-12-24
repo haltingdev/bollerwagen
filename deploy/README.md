@@ -6,7 +6,7 @@ The app runs entirely on your own server and needs no connection to anyone else'
 
 ## What you need
 
-- A Linux server with Git, Docker and Docker Compose, ports 80 and 443 open. 1 GB of memory is enough to run the app, 2 GB with the virus scan. Building the image takes about 6 GB; it can be built on another machine.
+- A Linux server with Git, Docker and Docker Compose, ports 80 and 443 open. 1 GB of memory is enough to run the app, 2 GB with the virus scan.
 - A domain whose DNS entry (A or AAAA) points to the server, such as `kita.example.org`
 - A mailbox with SMTP access for sending (sign-in codes, invitations, notifications)
 - A password manager of the association for two keys (see below)
@@ -15,12 +15,11 @@ The app runs entirely on your own server and needs no connection to anyone else'
 
 ```bash
 git clone https://github.com/haltingdev/bollerwagen.git && cd bollerwagen
-server/scripts/build-image.sh -t bollerwagen:local --load
 cd deploy
 cp .env.example .env
 ```
 
-> Building the image yourself will no longer be necessary once images are published.
+> The image comes ready-made from `ghcr.io/haltingdev/bollerwagen`. To run a changed version, build it with `server/scripts/build-image.sh -t bollerwagen:local --load` (takes about 6 GB of memory) and enter `bollerwagen:local` as `image` in `compose.yaml`.
 
 All further commands run in the folder `deploy`. Enter in `.env`: `DOMAIN` and `APP_URL`, the first account (`VORSTAND_*`), `SMTP_URL` and `MAIL_FROM`.
 
@@ -108,7 +107,7 @@ Then restore as above and start everything with `docker compose up -d`. The newe
 
 ```bash
 git pull
-../server/scripts/build-image.sh -t bollerwagen:local --load
+docker compose pull app
 docker compose up -d
 ```
 

@@ -1,0 +1,95 @@
+# Publishes the image ghcr.io/haltingdev/bollerwagen for linux/amd64 and linux/arm64, and a GitHub release, for every tag
+# vX.Y.Z on main (docs/operations.md, Releases). A pull request that changes how the image is built only tests it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - server/Dockerfile
+      - server/rust-toolchain.toml
+      - server/scripts/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  # Never stop a run that publishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Build and start the image
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      newest: ${{ steps.version.outputs.newest }}
+    steps:
+      # The whole history: is the tag on main, and is it the newest one?
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        name: Check the tag
+        if: github.event_name == 'push'
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$GITHUB_REF_NAME is not a version like v1.2.3"
+            exit 1
+          fi
+          # main only takes what the checks have passed
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main"
+            exit 1
+          fi
+          newest="$(git for-each-ref --count=1 --sort=-v:refname --format='%(refname:short)' 'refs/tags/v*')"
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "newest=$([ "$newest" = "$GITHUB_REF_NAME" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # Both architectures are cross-compiled on this runner; only its own one can be started.
+      - run: server/scripts/build-image.sh --platform linux/amd64,linux/arm64
+      - run: server/scripts/build-image.sh -t bollerwagen:test --build-arg APP_VERSION=0.0.0-test --load
+      - run: server/scripts/test-image.sh bollerwagen:test 0.0.0-test
+
+  publish:
+    name: Publish
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # the release
+      packages: write # the image
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/haltingdev/bollerwagen
+          VERSION: ${{ needs.test.outputs.version }}
+          NEWEST: ${{ needs.test.outputs.newest }}
+        run: |
+          tags=(-t "$IMAGE:$VERSION")
+          # a fix for an older version must not take over `latest`
+          if [ "$NEWEST" = true ]; then tags+=(-t "$IMAGE:latest"); fi
+          server/scripts/build-image.sh --platform linux/amd64,linux/arm64 "${tags[@]}" \
+            --build-arg APP_VERSION="$VERSION" --build-arg GIT_SHA="$GITHUB_SHA" \
+            --build-arg BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --metadata-file "$RUNNER_TEMP/image.json" --push
+          digest="$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/image.json")"
+          echo "Image: $IMAGE:$VERSION@$digest" | tee "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$VERSION" --latest="$NEWEST" \
+            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes

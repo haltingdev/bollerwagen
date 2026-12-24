@@ -6,7 +6,7 @@ Die App läuft vollständig auf eurem eigenen Server und braucht keine Verbindun
 
 ## Was ihr braucht
 
-- Einen Linux-Server mit Git, Docker und Docker Compose, Ports 80 und 443 offen. Für den Betrieb genügt 1 GB Arbeitsspeicher, mit Virenscan 2 GB. Das Image zu bauen braucht etwa 6 GB; das geht auch auf einem anderen Rechner.
+- Einen Linux-Server mit Git, Docker und Docker Compose, Ports 80 und 443 offen. Für den Betrieb genügt 1 GB Arbeitsspeicher, mit Virenscan 2 GB.
 - Eine Domain, deren DNS-Eintrag (A bzw. AAAA) auf den Server zeigt, z. B. `kita.example.org`
 - Ein Postfach mit SMTP-Zugang zum Versand (Anmeldecodes, Einladungen, Benachrichtigungen)
 - Einen Passwortmanager des Vereins für zwei Schlüssel (siehe unten)
@@ -15,12 +15,11 @@ Die App läuft vollständig auf eurem eigenen Server und braucht keine Verbindun
 
 ```bash
 git clone https://github.com/haltingdev/bollerwagen.git && cd bollerwagen
-server/scripts/build-image.sh -t bollerwagen:local --load
 cd deploy
 cp .env.example .env
 ```
 
-> Das Image selbst zu bauen entfällt, sobald es fertige Images gibt.
+> Das Image kommt fertig von `ghcr.io/haltingdev/bollerwagen`. Wer eine geänderte Version betreiben will, baut es mit `server/scripts/build-image.sh -t bollerwagen:local --load` (braucht etwa 6 GB Arbeitsspeicher) und trägt in `compose.yaml` als `image` `bollerwagen:local` ein.
 
 Alle weiteren Befehle laufen im Ordner `deploy`. In `.env` eintragen: `DOMAIN` und `APP_URL`, das erste Vorstandskonto (`VORSTAND_*`), `SMTP_URL` und `MAIL_FROM`.
 
@@ -108,7 +107,7 @@ Dann wiederherstellen wie oben und alles mit `docker compose up -d` starten. Die
 
 ```bash
 git pull
-../server/scripts/build-image.sh -t bollerwagen:local --load
+docker compose pull app
 docker compose up -d
 ```
 
