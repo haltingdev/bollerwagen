@@ -227,7 +227,11 @@ describe('Planning: absences', () => {
       const date = today();
       await t.db.insert(rosterShifts).values({ userId: t.users.anna.id, date, start: '08:00', end: '10:00', groupId: t.sonnen.id }).run();
       const items = (await (await t.vorstand.get('/attention')).json()) as { id: string; title: string; link: string }[];
-      expect(items.find((i) => i.id.startsWith('planning.short:'))).toMatchObject({ title: 'Heute zu wenig Personal in Sonnen', link: `/planung/tag?date=${date}` });
+      const { closed } = await (await t.vorstand.get('/planning/day')).json();
+      const hint = items.find((i) => i.id.startsWith('planning.short:'));
+      // nothing to report on a holiday
+      if (closed) expect(hint).toBeUndefined();
+      else expect(hint).toMatchObject({ title: 'Heute zu wenig Personal in Sonnen', link: `/planung/tag?date=${date}` });
       const anna = await t.as('anna@test.local');
       expect(((await (await anna.get('/attention')).json()) as { id: string }[]).some((i) => i.id.startsWith('planning.'))).toBe(false);
     });

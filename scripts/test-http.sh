@@ -14,6 +14,8 @@ fi
 # also for the tests that start a server of their own
 export KITA_RUST_BIN
 export MIGRATIONS_DIR="$PWD/migrations"
+# "today" in the tests is the local date, in the server the one in Berlin; after midnight they differ elsewhere
+export TZ=Europe/Berlin
 
 work="$(mktemp -d)"
 pids=()

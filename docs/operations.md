@@ -10,6 +10,17 @@ On `SIGTERM`, `/api/health` answers 503 at once. The server keeps serving for `D
 
 The image runs as uid 1000, needs `/data` as a volume and contains no shell. Run one process per database.
 
+## Releases
+
+A tag `vX.Y.Z` on `main` publishes a version:
+
+```bash
+git switch main && git pull
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+`.github/workflows/release.yml` then builds the image, starts it once as a test, and publishes `ghcr.io/haltingdev/bollerwagen` for amd64 and arm64 under the version, with a GitHub release that names its digest. `latest` moves along only if no higher version exists. A published version is never changed: a mistake gets a new one.
+
 ## Environment variables
 
 ### General

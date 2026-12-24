@@ -4,11 +4,9 @@ name: bollerwagen
 
 services:
   app:
-    # Built on this machine: ../server/scripts/build-image.sh -t bollerwagen:local --load
-    # THE ONE SPOT TO CHANGE once images are published: the image's name, and
-    # `pull_policy` goes.
-    image: bollerwagen:local
-    pull_policy: never
+    # The newest release. To stay on one version, name it instead of `latest`; all versions:
+    # https://github.com/haltingdev/bollerwagen/releases
+    image: ghcr.io/haltingdev/bollerwagen:latest
     # so that `docker compose run app <command>` runs a command of the program (`help` lists them)
     entrypoint: ["/app/bollerwagen-server"]
     restart: unless-stopped
