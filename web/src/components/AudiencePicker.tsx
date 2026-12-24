@@ -17,25 +17,33 @@ const same = (a: AudienceRule, b: AudienceRule) => JSON.stringify(a) === JSON.st
  */
 const ALL_USERS = 'alle mit Zugang zur App';
 
+/** What staff may choose without rights for all audiences: the team, and the families of these groups */
+export const teamAudience = (groupIds: number[]): AudienceRule[] => [
+  { kind: 'rolle', roleKey: 'mitarbeiter' },
+  ...groupIds.map((groupId) => ({ kind: 'gruppe_familien' as const, groupId })),
+];
+
 export function AudiencePicker({
   value,
   onChange,
-  groupIds,
-  rolesAllowed = true,
+  ownGroupIds,
   legend = 'Sichtbar für',
   emptyLabel = ALL_USERS,
 }: {
   value: AudienceRule[];
   onChange: (v: AudienceRule[]) => void;
-  groupIds?: number[];
-  rolesAllowed?: boolean;
+  /** Offers only the team and these groups, and what is chosen already, so that it can be taken out */
+  ownGroupIds?: number[];
   legend?: string;
   emptyLabel?: string;
 }) {
   const groups = useGroups();
   const toggle = (r: AudienceRule) => onChange(value.some((v) => same(v, r)) ? value.filter((v) => !same(v, r)) : [...value, r]);
   const has = (r: AudienceRule) => value.some((v) => same(v, r));
-  const shownGroups = (groups.data ?? []).filter((g) => !groupIds || groupIds.length === 0 || groupIds.includes(g.id));
+  const shownRoles = ROLE_OPTIONS.filter((o) => !ownGroupIds || o.key === 'mitarbeiter' || has({ kind: 'rolle', roleKey: o.key }));
+  const shownGroups = (groups.data ?? []).filter(
+    (g) => !ownGroupIds || ownGroupIds.includes(g.id) || has({ kind: 'gruppe_familien', groupId: g.id }) || has({ kind: 'gruppe_team', groupId: g.id }),
+  );
   return (
     <fieldset>
       <legend className="label">{legend}</legend>
@@ -53,7 +61,7 @@ export function AudiencePicker({
       </p>
       <div className="space-y-2">
         <div className="flex flex-wrap gap-2">
-          {ROLE_OPTIONS.filter((o) => rolesAllowed || o.key === 'mitarbeiter').map((o) => {
+          {shownRoles.map((o) => {
             const r: AudienceRule = { kind: 'rolle', roleKey: o.key };
             return <Chip key={o.key} active={has(r)} onClick={() => toggle(r)}>{o.label}</Chip>;
           })}

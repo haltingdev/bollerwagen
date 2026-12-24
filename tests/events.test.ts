@@ -48,6 +48,23 @@ describe('Events', () => {
   });
 });
 
+describe('Events by staff without events.manage', () => {
+  it('the account names the active own groups; an event for them is saved, one for others or for everyone is not', async () => {
+    const t = await kita();
+    const [sun, clouds, old] = [await t.group('Sonnen'), await t.group('Wolken'), await t.group('Alte')];
+    for (const g of [sun, old]) await t.vorstand.put(`/vacation/staff/${t.users.anna.id}/groups/${g}`, { kind: 'stamm' });
+    expect((await t.vorstand.post(`/groups/${old}/archive`, { archived: true })).status).toBeLessThan(300);
+    expect((await (await t.anna.get('/auth/me')).json()).teamGroupIds).toEqual([sun]);
+    expect((await (await t.ben.get('/auth/me')).json()).teamGroupIds).toEqual([]);
+    const event = { title: 'Ausflug', startDate: '2027-03-02' };
+    const team = { kind: 'rolle', roleKey: 'mitarbeiter' };
+    const own = { ...event, groupIds: [sun], audience: [team, { kind: 'gruppe_familien', groupId: sun }] };
+    expect((await t.anna.post('/events', own)).status).toBeLessThan(300);
+    expect((await t.anna.post('/events', { ...event, groupIds: [clouds], audience: [team] })).status).toBe(403);
+    expect((await t.anna.post('/events', { ...event, groupIds: [], audience: [] })).status).toBe(403);
+  });
+});
+
 describe('Participants', () => {
   it('unknown people are refused, nothing is saved', async () => {
     const t = await kita();

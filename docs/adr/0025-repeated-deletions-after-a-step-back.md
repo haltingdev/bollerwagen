@@ -12,7 +12,7 @@ A hosting platform can take an instance back to an earlier state of its database
 1. **The two databases are compared, not the audit log.** The log doesn't name every deletion (retention periods, pickup persons, absence reports). Ids are never used twice, so a row only the earlier state has was deleted since.
 2. **Repeated is what concerns people or their access** (`REPEATED` and `FIELDS` in `server/src/step_back.rs`):
    - deleted accounts, children, families, applications, job applications, pickup persons, absence reports, leave and sick notes, reviews and answers, memberships, and documents about people or marked confidential, with everything that belongs to them;
-   - emptied fields such as allergies, care notes, notes, phone numbers and addresses, deleted comments, withdrawn consents;
+   - emptied fields such as allergies, care notes, notes, phone numbers and addresses, single staffing flags taken off a child, deleted comments, withdrawn consents;
    - access: roles, links between guardians and children, deactivated accounts, signed-out devices, revoked tokens and connections, changed passwords, used invitations. Documents that became confidential stay so, with their encrypted file.
 3. **Everything else comes back**: tasks, wiki, events, announcements, general documents, plans, hours, settings. That is what a step back is for. An attachment comes back if it went with its task, not if it was taken off a task that still exists.
 4. **Files** that belonged to repeated deletions, or were deleted since and are used in neither state, are deleted from storage at once. The daily clean-up would wait, and the platform brings back files the app doesn't delete itself.

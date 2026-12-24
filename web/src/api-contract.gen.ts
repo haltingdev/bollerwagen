@@ -205,7 +205,7 @@ export type ApiSchema = {
     $post: { input: {  }; output: { ok: true }; outputFormat: "json"; status: ContentfulStatusCode };
   };
   "/auth/me": {
-    $get: { input: {  }; output: { id: number; email: string; name: string; roles: (string)[]; permissions: GetAuthMePermissions; isService?: boolean; passwordWithoutCurrent?: boolean }; outputFormat: "json"; status: ContentfulStatusCode };
+    $get: { input: {  }; output: { id: number; email: string; name: string; roles: (string)[]; permissions: GetAuthMePermissions; isService?: boolean; teamGroupIds: (number)[]; passwordWithoutCurrent?: boolean }; outputFormat: "json"; status: ContentfulStatusCode };
   };
   "/auth/password": {
     $put: { input: { json: { currentPassword?: string; newPassword: string; endOtherAccess?: boolean } }; output: { ok: true; endedOtherAccess: number }; outputFormat: "json"; status: ContentfulStatusCode };
