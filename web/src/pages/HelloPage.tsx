@@ -50,7 +50,7 @@ export function HelloPage() {
     <div className="min-h-screen bg-page px-4 py-10">
       <main className="mx-auto max-w-xl">
         <header className="flex items-center gap-4">
-          <img src={d.logoUrl ?? '/logo.svg'} alt="" className="size-16 shrink-0 rounded-xl object-contain" />
+          <img src={d.logoUrl ?? '/icon-192.png'} alt="" className="size-16 shrink-0 rounded-xl object-contain" />
           <h1 className="text-2xl font-semibold text-slate-900 text-balance">{d.name}</h1>
         </header>
         {d.greeting && <p className="mt-6 whitespace-pre-line text-[15px] leading-relaxed text-slate-700">{d.greeting}</p>}
