@@ -16,7 +16,7 @@ export function Shell({ children, title = 'Anmelden', hint = <ApplyHint /> }: { 
       <div className="mx-auto w-full max-w-sm">
         {/* the same header as the public pages (PublicShell): the kita first, then what the page is */}
         <header className="mb-6 flex items-center gap-3">
-          <img src={logo ?? '/logo.svg'} alt="" className="size-12 rounded-xl object-contain" />
+          <img src={logo ?? '/icon-192.png'} alt="" className="size-12 rounded-xl object-contain" />
           <div className="min-w-0">
             <div className="text-sm font-medium text-slate-500">{kitaName}</div>
             <h1 className="text-2xl font-semibold">{title}</h1>

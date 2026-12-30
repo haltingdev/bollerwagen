@@ -10,7 +10,7 @@ export function PublicShell({ title, intro, children }: { title: string; intro?:
     <div className="min-h-screen bg-page px-4 py-10">
       <div className="mx-auto max-w-2xl">
         <header className="mb-6 flex items-center gap-3">
-          <img src={logo ?? '/logo.svg'} alt="" className="size-12 rounded-xl object-contain" />
+          <img src={logo ?? '/icon-192.png'} alt="" className="size-12 rounded-xl object-contain" />
           <div>
             <div className="text-sm font-medium text-slate-500">{name}</div>
             <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>

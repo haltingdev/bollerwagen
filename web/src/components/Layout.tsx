@@ -24,7 +24,7 @@ function Logo() {
   const logo = useKitaLogo();
   return (
     <Link to="/" className="flex items-center gap-2.5">
-      <img src={logo ?? '/logo.svg'} alt="" className="size-9 rounded-xl object-contain" />
+      <img src={logo ?? '/icon-192.png'} alt="" className="size-9 rounded-xl object-contain" />
       <span className="leading-tight">
         <span className="font-display block max-w-36 truncate text-[15px] font-semibold text-slate-900" title={name}>{name}</span>
         <span className="block text-[11px] font-medium text-slate-500">Verwaltung</span>
