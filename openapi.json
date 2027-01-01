@@ -21518,6 +21518,9 @@
                           "type": "string"
                         }
                       }
+                    },
+                    "subscription": {
+                      "$ref": "#/components/schemas/Subscription"
                     }
                   },
                   "required": [
@@ -21857,6 +21860,9 @@
                           "type": "string"
                         }
                       }
+                    },
+                    "subscription": {
+                      "$ref": "#/components/schemas/Subscription"
                     }
                   },
                   "required": [
@@ -22404,6 +22410,55 @@
               }
             },
             "x-status": "any"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/subscription/refresh": {
+      "post": {
+        "operationId": "postSubscriptionRefresh",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscription"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/subscription/session": {
+      "post": {
+        "operationId": "postSubscriptionSession",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           },
           "4XX": {
             "$ref": "#/components/responses/Error"
@@ -36136,6 +36191,66 @@
           "database",
           "storage",
           "scheduler"
+        ],
+        "additionalProperties": false
+      },
+      "Subscription": {
+        "type": "object",
+        "properties": {
+          "readOnly": {
+            "type": "boolean"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "active",
+              "canceled",
+              "free",
+              "past_due",
+              "trial",
+              "trial_expired",
+              "unpaid"
+            ]
+          },
+          "readOnlyFrom": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "trialEndsAt": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "periodEnd": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "cancelled": {
+            "type": "boolean"
+          },
+          "checkedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "readOnly"
         ],
         "additionalProperties": false
       }

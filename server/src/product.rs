@@ -265,18 +265,23 @@ fn free_bytes(dir: &Path) -> Option<u64> {
     Some(s.f_bavail.saturating_mul(s.f_frsize))
 }
 
+/// Children in care today
+pub async fn children_in_care(db: &sqlx::SqlitePool) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT count(*) FROM children WHERE (start_date IS NULL OR start_date <= ?1) AND (end_date IS NULL OR end_date >= ?1)",
+    )
+    .bind(crate::dates::today().to_string())
+    .fetch_one(db)
+    .await
+}
+
 /// Heartbeat without the HTTP window: only numbers, no names, addresses or error texts (4.2)
 pub async fn collect(state: &AppState, instance: &str) -> Result<Heartbeat, sqlx::Error> {
     let db = state.db().await;
     let health = crate::health_doc(state).await;
     let one = |sql: &'static str| sqlx::query_scalar::<_, i64>(sql);
     let n = |v: i64| u64::try_from(v).unwrap_or(0);
-    let children = sqlx::query_scalar::<_, i64>(
-        "SELECT count(*) FROM children WHERE (start_date IS NULL OR start_date <= ?1) AND (end_date IS NULL OR end_date >= ?1)",
-    )
-    .bind(crate::dates::today().to_string())
-    .fetch_one(&db)
-    .await?;
+    let children = children_in_care(&db).await?;
     let active = sqlx::query_scalar::<_, i64>("SELECT count(DISTINCT user_id) FROM sessions WHERE expires_at > ?")
         .bind(crate::now_ms())
         .fetch_one(&db)

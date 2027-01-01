@@ -67,6 +67,10 @@
       "vorstand": {"shows":"Datensicherung","calls":["GET /settings/backup"]},
       "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
     },
+    "/einstellungen/abo": {
+      "vorstand": {"shows":"Abo","calls":[]},
+      "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}
+    },
     "/einstellungen/rechte": {
       "vorstand": {"shows":"Bereiche & Rechte","calls":["GET /settings/permissions"]},
       "anna ben emil": {"shows":"Einstellungen Für diesen Bereich fehlt dir die Berechtigung.","calls":[]}

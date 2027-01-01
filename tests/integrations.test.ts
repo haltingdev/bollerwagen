@@ -219,7 +219,7 @@ describe('MCP server', () => {
 
     const listed = JSON.parse((await tool('list_holidays', { year: y })).content[0].text) as { date: string; name: string; source: string }[];
     expect(listed.find((h) => h.name === 'Fronleichnam')).toMatchObject({ source: 'state' });
-    expect((await tool('set_holiday', { date: `${y}-06-15`, name: 'Heinerfest' })).structuredContent).toEqual({ date: `${y}-06-15`, name: 'Heinerfest', source: 'manual' });
+    expect((await tool('set_holiday', { date: `${y}-07-15`, name: 'Heinerfest' })).structuredContent).toEqual({ date: `${y}-07-15`, name: 'Heinerfest', source: 'manual' });
     expect((await tool('delete_holiday', { date: `${y}-12-26` })).isError).toBeUndefined();
     expect((await t.v1(key, 'GET', `/vacation/holidays?year=${y}`).then((r) => r.json())).some((h: { date: string }) => h.date === `${y}-12-26`)).toBe(false);
     expect((await tool('restore_state_holidays', { year: y })).isError).toBeUndefined();

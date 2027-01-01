@@ -105,6 +105,17 @@ Only for operation on a platform that implements [docs/spec](spec/README.md). Le
 | `<PREFIX>_HEARTBEAT_URL`, `<PREFIX>_HEARTBEAT_KEYS` | Turn on the heartbeat, signed with the keys. Without `SMTP_URL`, mail then goes through the relay of the platform |
 | `<PREFIX>_RESTORE_ID`, `<PREFIX>_RESTORE_PREVIOUS_DIR` | A step back to an earlier state, see [ADR 25](adr/0025-repeated-deletions-after-a-step-back.md) |
 
+### Subscription (optional)
+
+Only for providers who host kitas for a fee ([ADR 33](adr/0033-read-only-without-a-subscription.md)). Both or neither.
+
+| Variable | Meaning |
+|---|---|
+| `SUBSCRIPTION_URL` | Address the server asks every ten minutes until when the kita may be written to. It has to start with `https://` in production |
+| `SUBSCRIPTION_TOKEN` | Access of this kita to it, sent as `Authorization: Bearer` |
+
+`GET <SUBSCRIPTION_URL>` answers `{ "phase", "readOnlyFrom", "trialEndsAt", "periodEnd", "cancelled" }`: times in UTC or `null`, `phase` one of `trial`, `trial_expired`, `active`, `past_due`, `unpaid`, `canceled`, `free`. `POST <SUBSCRIPTION_URL>/session` with `{ "children": 42 }` answers `{ "url" }`, the page for booking and paying, on the same host.
+
 ### Tests
 
 `KITA_TEST_API=1` starts a server for tests: database in memory, extra endpoints under `/api/__test` that can do anything, only on 127.0.0.1. It refuses to start in production.

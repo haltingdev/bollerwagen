@@ -586,6 +586,8 @@ fn decode_base64(s: &str) -> Vec<u8> {
 }
 
 async fn upload(ctx: &Context<'_>, input: &Map<String, Value>) -> Result<Value, ApiError> {
+    // stores the file itself, without a call that would pass the gate
+    crate::subscription::writable(ctx.state)?;
     let given = |k: &str| input.get(k).and_then(Value::as_str);
     let bytes = match given("text") {
         Some(t) => t.as_bytes().to_vec(),
