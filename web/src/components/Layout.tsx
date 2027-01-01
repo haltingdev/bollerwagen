@@ -18,6 +18,7 @@ import { unsubscribeOnLogout } from '../lib/push';
 import { InstallAppButton } from './PushSetup';
 import { PageTabs } from './PageTabs';
 import { SourceLink } from './SourceLink';
+import { SubscriptionBanner } from './SubscriptionBanner';
 
 function Logo() {
   const name = useKitaName();
@@ -325,6 +326,7 @@ export function Layout() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8 md:px-8">
+        <SubscriptionBanner />
         {/* Settings pages are not in the sidebar; the way back leads to the overview */}
         {setting?.area.crumb && (
           <Link to="/einstellungen" className="-mt-2 mb-3 inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800">

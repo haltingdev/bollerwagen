@@ -8,6 +8,7 @@ import {
   UsersRound,
   Bell,
   Building2,
+  CreditCard,
   FileSpreadsheet,
   DatabaseBackup,
   FileCheck, FileLock, HeartPulse,
@@ -202,6 +203,7 @@ export const SETTINGS: SettingsArea[] = [
     label: 'Daten & Anbindungen',
     crumb: true,
     items: [
+      { to: '/einstellungen/abo', label: 'Abo', perm: 'settings.manage', icon: CreditCard, when: (s) => !!s.subscription, description: 'Testphase, Tarif, Rechnungen und Zahlungsart', keywords: ['abo', 'rechnung', 'bezahlen', 'zahlung', 'tarif', 'kündigen', 'kündigung', 'testphase', 'preis', 'lesemodus'] },
       { to: '/einstellungen/import', label: 'Import', perm: 'import.run', icon: FileSpreadsheet, description: 'Kinderliste, Team und Mitglieder aus CSV oder Excel übernehmen', keywords: ['import', 'excel', 'csv', 'liste', 'übernehmen', 'kinderliste', 'tabelle', 'hochladen'] },
       { to: '/einstellungen/export', label: 'Daten exportieren', perm: 'data.export', icon: Archive, description: 'Alle Daten und Dateien als ZIP, für eure Unterlagen oder einen Umzug', keywords: ['export', 'exportieren', 'herunterladen', 'zip', 'download', 'kündigung', 'dsgvo', 'datenübertragbarkeit', 'csv', 'excel', 'umzug'] },
       { to: '/einstellungen/datensicherung', label: 'Datensicherung', perm: 'settings.manage', icon: DatabaseBackup, description: 'Stand der Sicherung, vorhandene Sicherungen, von Hand sichern', keywords: ['backup', 'sicherung', 'wiederherstellung'] },

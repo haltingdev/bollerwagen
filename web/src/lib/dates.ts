@@ -17,6 +17,9 @@ export function fmtDate(iso: string): string {
 }
 
 /** Point in time (ISO) → '18.12.2026, 20:10' */
+/** day of a point in time, in the kita's time zone */
+export const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
+
 export const fmtDateTime = (iso: string) => new Date(iso).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function fmtRange(start: string, end: string): string {

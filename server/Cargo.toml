@@ -36,7 +36,7 @@ hmac = "0.12"
 # sorts names by German rules
 icu_collator = "2"
 icu_locale_core = "2"
-jiff = { version = "1", default-features = false, features = ["std", "static"] }
+jiff = { version = "1", default-features = false, features = ["serde", "std", "static"] }
 p256 = { version = "0.14", default-features = false, features = ["ecdh", "ecdsa", "std"] }
 pdf-extract = "0.12"
 percent-encoding = "2"

@@ -64,6 +64,7 @@ mod staffing;
 mod state_holidays;
 mod step_back;
 mod subjects;
+mod subscription;
 mod tabular;
 mod tasks;
 mod testing;
@@ -112,6 +113,8 @@ pub struct AppState {
     backup: Option<Arc<backup::Service>>,
     /// on a hosting platform, which then makes the backups
     on_platform: bool,
+    /// of a hosted kita; None without SUBSCRIPTION_*
+    subscription: Option<Arc<subscription::Subscription>>,
     /// search index: is it prepared? (and a lock for refreshing it)
     search: Arc<search::Index>,
     shutdown: Shutdown,
@@ -284,6 +287,8 @@ fn router(state: AppState, test_api: bool, static_dir: Option<&std::path::Path>)
         .route("/import/batches", get(import::batches))
         .route("/import/batches/{id}", delete(import::delete))
         .route("/setup", get(setup::status).post(setup::complete))
+        .route("/subscription/refresh", post(subscription::refresh))
+        .route("/subscription/session", post(subscription::session))
         .route("/users", get(users::list_users).post(users::create))
         .route("/users/{id}", get(users::get_user).patch(users::update).delete(users::delete))
         .route("/users/{id}/invite", post(users::invite))
@@ -580,6 +585,7 @@ fn router(state: AppState, test_api: bool, static_dir: Option<&std::path::Path>)
         // a known path with another method: 404 with a message, not an empty 405
         .method_not_allowed_fallback(not_found)
         .layer(axum::middleware::from_fn_with_state(state.clone(), web::module_gate))
+        .layer(axum::middleware::from_fn_with_state(state.clone(), subscription::gate))
         // web::limit_body sets the limits per path
         .layer(axum::extract::DefaultBodyLimit::disable())
         .layer(axum::middleware::from_fn(web::limit_body));
@@ -685,6 +691,10 @@ async fn main() {
         None => mail::sender_from_env(production, relay, &client).unwrap_or_else(|e| fail(e)),
     };
     let app_url = std::env::var("APP_URL").ok().filter(|v| !v.is_empty()).unwrap_or_else(|| "http://localhost:5173".into());
+    let subscription = subscription::from_env(|k| std::env::var(k).ok(), production, &client).unwrap_or_else(|e| fail(e));
+    if let Some(s) = &subscription {
+        s.load(&pool).await.unwrap_or_else(|e| fail(format!("Subscription: {e}")));
+    }
     let state = AppState {
         pool: Arc::new(RwLock::new(pool)),
         migrations,
@@ -698,6 +708,7 @@ async fn main() {
         files: Arc::new(files),
         backup: backup_target.map(|t| Arc::new(backup::Service::new(t))),
         on_platform: product_cfg.is_some(),
+        subscription,
         search: Arc::default(),
         shutdown: Shutdown::new(),
         db_path: Arc::new(path.clone()),
@@ -957,6 +968,13 @@ async fn main() {
         jobs.push(Job::new("Heartbeat", Duration::from_secs(60), move || {
             let (st, cfg, client) = (st.clone(), cfg.clone(), client.clone());
             async move { product::send(&st, &cfg, &client).await.map(|_| ()).map_err(Into::into) }
+        }));
+    }
+    if let Some(s) = state.subscription.clone() {
+        let st = state.clone();
+        jobs.push(Job::new("Subscription", subscription::INTERVAL, move || {
+            let (st, s) = (st.clone(), s.clone());
+            async move { s.refresh(&st.db().await).await.map_err(Into::into) }
         }));
     }
     let lease = Lease::new("job_leases", SCHEDULER_LEASE, Lease::process_holder(), Duration::from_secs(90));

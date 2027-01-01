@@ -257,6 +257,10 @@ pub async fn job(State(state): State<AppState>, Path(key): Path<String>, body: B
         }
         "reviews.retention" => json!(crate::reviews::apply_retention(&db, date).await?),
         "search.rebuild" => crate::search::rebuild(&state.search, &db).await.map(|()| Value::Null)?,
+        "subscription.refresh" => match &state.subscription {
+            Some(s) => json!(s.refresh(&db).await.err()),
+            None => Value::Null,
+        },
         "tasks.reminders" => json!(crate::tasks::send_reminders(&state, &db, date).await?),
         "vacation.sick_retention" => json!(crate::work_time::apply_sick_retention(&db, date).await?),
         "vacation.state_holidays" => crate::vacation::sync_upcoming_state_holidays(&db).await.map(|()| Value::Null)?,

@@ -124,6 +124,9 @@ pub async fn read(State(state): State<AppState>, headers: HeaderMap) -> Result<J
             s.remove(*key);
         }
     }
+    if let Some(v) = crate::subscription::for_settings(&state, me.can("settings.manage")) {
+        s.insert("subscription".into(), v);
+    }
     Ok(Json(Value::Object(s)))
 }
 
@@ -232,7 +235,7 @@ pub async fn patch(
             return Err(ApiError::new(400, "Für die öffentliche Seite fehlt die Anschrift im Kita-Profil (Impressum)."));
         }
     }
-    let after = update(&db, &p).await?;
+    let mut after = update(&db, &p).await?;
     if before["federalState"] != after["federalState"] {
         crate::vacation::federal_state_changed(&db).await?;
     }
@@ -248,6 +251,9 @@ pub async fn patch(
             Some(&changes),
         )
         .await?;
+    }
+    if let Some(v) = crate::subscription::for_settings(&state, true) {
+        after.insert("subscription".into(), v);
     }
     Ok(Json(Value::Object(after)))
 }

@@ -57,6 +57,7 @@ import { DevMailboxPage } from './pages/dev/DevMailboxPage';
 import { TemplatePage } from './pages/roster/TemplatePage';
 import { WeekPage } from './pages/roster/WeekPage';
 import { UsersPage } from './pages/UsersPage';
+import { SubscriptionPage } from './pages/SubscriptionPage';
 import { CalendarPage } from './pages/vacation/CalendarPage';
 import { MyVacationPage } from './pages/vacation/MyVacationPage';
 import { RequestsPage } from './pages/vacation/RequestsPage';
@@ -125,6 +126,7 @@ const routeTree = root.addChildren([
   route('/einstellungen/gespraeche', ReviewSettingsPage),
   route('/einstellungen/dienste', DutySettingsPage),
   route('/einstellungen/datensicherung', BackupSettingsPage),
+  route('/einstellungen/abo', SubscriptionPage),
   route('/einstellungen/rechte', PermissionsPage),
   route('/einstellungen/schnittstellen', IntegrationsPage),
   route('/einstellungen/import', ImportPage),
